@@ -6,11 +6,11 @@
 <title>Pensamiento estadístico · Grupo música</title>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Source+Serif+4:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#eef1f6;--card:#fff;--ink:#14213d;--mut:#5a6783;--acc:#0f7b6c;--acc2:#e6f4f1;--on:#fff;--hl:#ffd166;--line:#cfd6e4}
-@media (prefers-color-scheme:dark){:root{--bg:#101826;--card:#182235;--ink:#e8edf7;--mut:#9aa8c4;--acc:#4fd1b8;--acc2:#16322f;--on:#06201b;--line:#2b3a55}}
+:root{--bg:#eef1f6;--card:#fff;--ink:#14213d;--mut:#5a6783;--acc:#0f7b6c;--acc2:#e6f4f1;--on:#fff;--hl:#ffd166;--line:#cfd6e4;--warn:#fff4d6;--c2:#e07a1f}
+@media (prefers-color-scheme:dark){:root{--bg:#101826;--card:#182235;--ink:#e8edf7;--mut:#9aa8c4;--acc:#4fd1b8;--acc2:#16322f;--on:#06201b;--line:#2b3a55;--warn:#3a3016;--c2:#ffb066}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Source Serif 4",Georgia,serif}
-h1,h2,h3,button,.sans{font-family:"Bricolage Grotesque",system-ui,sans-serif}
+h1,h2,h3,button,.sans,summary{font-family:"Bricolage Grotesque",system-ui,sans-serif}
 main{max-width:860px;margin:0 auto;padding:20px 16px 60px}
 h1{font-size:clamp(1.4rem,4vw,2rem);line-height:1.15;margin:.2em 0}
 h2{font-size:1.2rem;margin:1.3em 0 .4em}
@@ -32,60 +32,97 @@ input[type=text],select,textarea{width:100%;background:var(--card);border:1px so
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .listen{background:var(--ink);color:var(--bg);border-radius:12px;padding:26px 20px;text-align:center}
 .listen audio{width:100%;margin-top:12px}
-.steps{display:flex;gap:6px;margin:10px 0}
+.steps{display:flex;gap:6px;margin:10px 0;align-items:center;}
 .steps span{flex:1;text-align:center;font:500 .85rem "Bricolage Grotesque",sans-serif;padding:6px;border-radius:8px;background:var(--card);border:1px solid var(--line);color:var(--mut)}
 .steps .on{background:var(--acc);color:var(--on);border-color:var(--acc)}
 .msg{padding:8px 12px;border-left:4px solid var(--hl);margin:10px 0}
 details{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:8px 0;background:var(--card)}
 details summary{cursor:pointer;font:600 1.05rem "Bricolage Grotesque",sans-serif}
+/* Estilos para el simulador de la semana 2 */
+.s1 details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 14px;margin:8px 0}
+.s1 table{width:100%;border-collapse:collapse;font-size:.92rem;margin:8px 0}
+.s1 th,.s1 td{text-align:left;padding:6px;border-bottom:1px solid var(--line);vertical-align:top}
+.s1 .w{border-left:4px solid #e0a800;padding:6px 12px;margin:8px 0;background:var(--warn)}
+.s1 .res{background:var(--acc2);border-radius:8px;padding:10px 14px;margin:8px 0}
+.s1 svg{max-width:100%;height:auto}
+.s1 .tb{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.s1 .tb button.on{outline:3px solid var(--hl)}
+.s1 .sc{overflow-x:auto;max-height:340px}
+.s1 select, .s1 input[type=number]{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px;color:inherit;font:inherit}
+.s1 .gr{display:flex;gap:14px;flex-wrap:wrap}
 </style>
 </head>
 <body>
 <main id="app"></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 
-<!-- ====== SESIÓN 1 ====== -->
+<!-- ====== CONTENIDO INTERACTIVO (SEMANA 1 Y 2) ====== -->
 <script>
-(function(){
-const esc=t=>String(t??"").replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
-const fmt=(v,d=3)=>v.toFixed(d).replace(".",",");
-const fp=p=>p<0.001?"< ,001":fmt(p,3);
-const PREG=[
-{q:"Un cuestionario mide la satisfacción con las categorías «muy baja, baja, media, alta, muy alta». ¿Qué nivel de medida tiene esta variable?",o:["Nominal","Ordinal","Intervalo","Razón"]},
-{q:"La temperatura en grados Celsius es una variable de:",o:["Razón, porque el cero indica ausencia de temperatura","Nivel ordinal, porque se puede ordenar","Nivel nominal, porque son categorías","Intervalo, porque el cero es arbitrario"]},
-{q:"En SPSS, la medida «Escala» agrupa a las variables de:",o:["Intervalo y de razón","Solo de razón","Solo de intervalo","Ordinal e intervalo"]},
-{q:"Para describir la tendencia central de un ítem Likert individual, lo más apropiado es usar:",o:["Solo la media","La mediana y la moda","Solo el rango","Ninguna medida es válida"]},
-{q:"¿Dónde se definen en SPSS el nombre, el tipo y el nivel de medida de cada variable?",o:["En la Vista de datos","En el menú Analizar","En la Vista de variables","En el Editor de resultados"]},
-{q:"Con una muestra de 25 casos, ¿qué prueba de normalidad suele preferirse?",o:["Kolmogórov-Smirnov","Shapiro-Wilk","Chi-cuadrado","t de Student"]},
-{q:"En una prueba de Shapiro-Wilk se obtiene Sig. = 0,32 con α = 0,05. La conclusión correcta es:",o:["Se demuestra que los datos son normales","Se rechaza H₀","Se acepta la hipótesis alternativa","No se rechaza H₀: no hay evidencia suficiente contra la normalidad"]},
-{q:"Con muestras muy grandes, las pruebas de normalidad tienden a:",o:["Rechazar H₀ incluso ante desviaciones pequeñas, por lo que conviene apoyarse en gráficos","No rechazar nunca H₀","Dar siempre un valor p igual a 1","Perder validez porque exigen menos de 50 casos"]},
-{q:"El valor p (Sig.) es:",o:["La probabilidad de que H₀ sea verdadera","La probabilidad de obtener un resultado igual o más extremo que el observado si H₀ fuera cierta","La probabilidad de cometer un error tipo I","La probabilidad de que H₁ sea verdadera"]},
-{q:"La potencia de una prueba estadística es:",o:["La probabilidad de cometer un error tipo II","El valor 1 − α","La probabilidad de rechazar H₀ cuando H₀ es falsa (1 − β)","La probabilidad de rechazar H₀ cuando H₀ es verdadera"]}
-];
-const CSS=`.s1 details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:8px 0}.s1 summary{cursor:pointer;font:600 1.05rem "Bricolage Grotesque",sans-serif}.s1 table{width:100%;border-collapse:collapse;font-size:.92rem;margin:8px 0}.s1 th,.s1 td{text-align:left;padding:6px;border-bottom:1px solid var(--line);vertical-align:top}.s1 .w{border-left:4px solid #e0a800;padding:6px 12px;margin:8px 0;background:var(--acc2)}.s1 .res{background:var(--acc2);border-radius:8px;padding:10px 14px;margin:8px 0}.s1 svg{max-width:100%;height:auto}.s1 .gr{display:flex;gap:14px;flex-wrap:wrap}`;
-const CON=`
-<details open><summary>1. Tipos de variables y niveles de medida</summary>
-<p>Las variables <b>cualitativas</b> expresan categorías y las <b>cuantitativas</b> expresan cantidades. El <b>nivel de medida</b> decide qué operaciones y qué estadísticos tienen sentido.</p>
-<table><tr><th>Nivel</th><th>Qué permite</th><th>Ejemplo</th></tr>
-<tr><td>Nominal</td><td>Clasificar; no hay orden</td><td>Sexo, carrera</td></tr>
-<tr><td>Ordinal</td><td>Ordenar; las distancias no son iguales</td><td>Nivel de satisfacción</td></tr>
-<tr><td>Intervalo</td><td>Distancias iguales; cero arbitrario</td><td>Temperatura en °C</td></tr>
-<tr><td>Razón</td><td>Distancias iguales y cero absoluto</td><td>Edad, ingreso</td></tr></table>
-<p>En SPSS, <b>Escala</b> agrupa intervalo y razón; las otras opciones son <b>Nominal</b> y <b>Ordinal</b>.</p></details>
-<details><summary>2. Escala Likert</summary>
-<p>Un <b>ítem Likert</b> es una variable <b>ordinal</b>: hay orden, pero no se asegura que las distancias sean iguales. Para un ítem se describen frecuencias, <b>mediana y moda</b>.</p>
-<p>Una <b>escala Likert</b> (suma de varios ítems) suele tratarse como de intervalo en la práctica; es una decisión que debe justificarse y cuya confiabilidad se estudia con el alfa de Cronbach.</p></details>
-<details><summary>3. Base de datos en SPSS</summary>
-<p>La <b>Vista de variables</b> define la estructura: nombre, tipo, etiqueta, medida. La <b>Vista de datos</b> contiene la matriz: <b>cada fila es un caso y cada columna una variable</b>.</p></details>
-<details><summary>4. Prueba de normalidad</summary>
-<p>Se contrasta H₀: «los datos provienen de una distribución normal» frente a H₁: «no provienen». Se complementa con el <b>histograma</b> y el <b>gráfico Q-Q</b>.</p>
-<p><b>Shapiro-Wilk</b> es la más recomendada. Si Sig. &gt; α, <b>no se rechaza</b> H₀: falta evidencia contra la normalidad, pero eso no la demuestra.</p></details>
-<details><summary>5. Contraste de hipótesis</summary>
-<p>Se plantean H₀ y H₁ y se fija <b>α</b>, la probabilidad máxima aceptada de <b>error tipo I</b>. El <b>valor p</b> es la probabilidad de obtener un resultado tan extremo como el observado <b>si H₀ fuera cierta</b>. Si p ≤ α se rechaza H₀.</p></details>`;
-function render(el){
- el.innerHTML=`<style>${CSS}</style><div class="s1"><h2>Conceptos clave</h2>${CON}</div>`;
+window.SIM = (function(){
+const $=s=>document.querySelector(s),esc=t=>String(t??"").replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
+const f=(v,d=3)=>Number.isFinite(v)?v.toFixed(d).replace(".",","):"–";
+const fp=p=>p===null?"–":p<0.001?"< ,001":f(p,3);
+const mean=a=>a.reduce((s,v)=>s+v,0)/a.length,vr=a=>{const m=mean(a);return a.reduce((s,v)=>s+(v-m)**2,0)/(a.length-1)};
+const cor=(a,b)=>{const ma=mean(a),mb=mean(b);let sab=0,sa=0,sb=0;a.forEach((v,i)=>{sab+=(v-ma)*(b[i]-mb);sa+=(v-ma)**2;sb+=(b[i]-mb)**2});return sab/Math.sqrt(sa*sb)};
+function lg(x){const c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,.1208650973866179e-2,-.5395239384953e-5];let y=x,t=x+5.5;t-=(x+.5)*Math.log(t);let s=1.000000000190015;for(const v of c)s+=v/++y;return -t+Math.log(2.5066282746310005*s/x)}
+function gq(a,x){if(x<=0)return 1;if(x<a+1){let ap=a,sum=1/a,del=sum;for(let n=0;n<500;n++){ap++;del*=x/ap;sum+=del;if(Math.abs(del)<Math.abs(sum)*1e-14)break}return Math.max(0,1-sum*Math.exp(-x+a*Math.log(x)-lg(a)))}
+ let b=x+1-a,c=1e300,d=1/b,h=d;for(let i=1;i<500;i++){const an=-i*(i-a);b+=2;d=an*d+b;if(Math.abs(d)<1e-300)d=1e-300;c=b+an/c;if(Math.abs(c)<1e-300)c=1e-300;d=1/d;const dl=d*c;h*=dl;if(Math.abs(dl-1)<1e-14)break}return Math.exp(-x+a*Math.log(x)-lg(a))*h}
+function bars(lab,ser,col){const m=Math.max(...ser.flat(),1e-9),n=lab.length,w=Math.min(60,520/n/ser.length),g=w*ser.length+8;
+ return`<svg viewBox="0 0 ${Math.max(300,n*g+50)} 200" width="${Math.max(300,n*g+50)}"><text x="${Math.max(150,n*g/2+20)}" y="15" text-anchor="middle" font-size="12" fill="currentColor">Distribución</text>${lab.map((l,i)=>ser.map((s,k)=>{const h=s[i]/m*140;return`<rect x="${40+i*g+k*w}" y="${160-h}" width="${w-2}" height="${h}" fill="${col[k]}"/>`}).join("")+`<text x="${40+i*g+w*ser.length/2}" y="178" text-anchor="middle" font-size="11" fill="currentColor">${esc(l)}</text>`).join("")}<line x1="36" y1="160" x2="${n*g+44}" y2="160" stroke="currentColor"/></svg>`}
+function parse(t){const L=t.trim().split(/\r?\n/).filter(l=>l.trim());if(L.length<2)return null;const d=L[0].includes("\t")?"\t":L[0].includes(";")?";":",";const g=L.map(l=>l.split(d).map(c=>c.trim()));if(g.some(r=>r.length!==g[0].length))return null;return{h:g[0],r:g.slice(1)}}
+
+// --- SIMULADOR S1: NORMALIDAD ---
+const P1=[{q:"Un cuestionario mide la satisfacción con las categorías «muy baja, baja, media, alta, muy alta». ¿Qué nivel de medida tiene esta variable?",o:["Nominal","Ordinal","Intervalo","Razón"]},{q:"La temperatura en grados Celsius es una variable de:",o:["Razón, porque el cero indica ausencia de temperatura","Nivel ordinal, porque se puede ordenar","Nivel nominal, porque son categorías","Intervalo, porque el cero es arbitrario"]},{q:"En SPSS, la medida «Escala» agrupa a las variables de:",o:["Intervalo y de razón","Solo de razón","Solo de intervalo","Ordinal e intervalo"]},{q:"Para describir la tendencia central de un ítem Likert individual, lo más apropiado es usar:",o:["Solo la media","La mediana y la moda","Solo el rango","Ninguna medida es válida"]},{q:"¿Dónde se definen en SPSS el nombre, el tipo y el nivel de medida de cada variable?",o:["En la Vista de datos","En el menú Analizar","En la Vista de variables","En el Editor de resultados"]},{q:"Con una muestra de 25 casos, ¿qué prueba de normalidad suele preferirse?",o:["Kolmogórov-Smirnov","Shapiro-Wilk","Chi-cuadrado","t de Student"]},{q:"En una prueba de Shapiro-Wilk se obtiene Sig. = 0,32 con α = 0,05. La conclusión correcta es:",o:["Se demuestra que los datos son normales","Se rechaza H₀","Se acepta la hipótesis alternativa","No se rechaza H₀: no hay evidencia suficiente contra la normalidad"]},{q:"Con muestras muy grandes, las pruebas de normalidad tienden a:",o:["Rechazar H₀ incluso ante desviaciones pequeñas, por lo que conviene apoyarse en gráficos","No rechazar nunca H₀","Dar siempre un valor p igual a 1","Perder validez porque exigen menos de 50 casos"]},{q:"El valor p (Sig.) es:",o:["La probabilidad de que H₀ sea verdadera","La probabilidad de obtener un resultado igual o más extremo que el observado si H₀ fuera cierta","La probabilidad de cometer un error tipo I","La probabilidad de que H₁ sea verdadera"]},{q:"La potencia de una prueba estadística es:",o:["La probabilidad de cometer un error tipo II","El valor 1 − α","La probabilidad de rechazar H₀ cuando H₀ es falsa (1 − β)","La probabilidad de rechazar H₀ cuando H₀ es verdadera"]}];
+const CSS1=`<h2>Conceptos clave</h2><details open><summary>1. Tipos de variables y niveles de medida</summary><p>Las variables <b>cualitativas</b> expresan categorías y las <b>cuantitativas</b> expresan cantidades. El <b>nivel de medida</b> decide qué operaciones y qué estadísticos tienen sentido.</p><table><tr><th>Nivel</th><th>Qué permite</th><th>Ejemplo</th></tr><tr><td>Nominal</td><td>Clasificar; no hay orden</td><td>Sexo, carrera</td></tr><tr><td>Ordinal</td><td>Ordenar; las distancias no son iguales</td><td>Nivel de satisfacción</td></tr><tr><td>Intervalo</td><td>Distancias iguales; cero arbitrario</td><td>Temperatura en °C</td></tr><tr><td>Razón</td><td>Distancias iguales y cero absoluto</td><td>Edad, ingreso</td></tr></table><p>En SPSS, <b>Escala</b> agrupa intervalo y razón; las otras opciones son <b>Nominal</b> y <b>Ordinal</b>.</p></details><details><summary>2. Escala Likert</summary><p>Un <b>ítem Likert</b> es una variable <b>ordinal</b>: hay orden, pero no se asegura que las distancias sean iguales. Para un ítem se describen frecuencias, <b>mediana y moda</b>.</p><p>Una <b>escala Likert</b> (suma de varios ítems) suele tratarse como de intervalo en la práctica; es una decisión que debe justificarse y cuya confiabilidad se estudia con el alfa de Cronbach.</p></details><details><summary>3. Base de datos en SPSS</summary><p>La <b>Vista de variables</b> define la estructura: nombre, tipo, etiqueta, medida. La <b>Vista de datos</b> contiene la matriz: <b>cada fila es un caso y cada columna una variable</b>.</p></details><details><summary>4. Prueba de normalidad</summary><p>Se contrasta H₀: «los datos provienen de una distribución normal» frente a H₁: «no provienen». Se complementa con el <b>histograma</b> y el <b>gráfico Q-Q</b>.</p><p><b>Shapiro-Wilk</b> es la más recomendada. Si Sig. &gt; α, <b>no se rechaza</b> H₀: falta evidencia contra la normalidad, pero eso no la demuestra.</p></details><details><summary>5. Contraste de hipótesis</summary><p>Se plantean H₀ y H₁ y se fija <b>α</b>, la probabilidad máxima aceptada de <b>error tipo I</b>. El <b>valor p</b> es la probabilidad de obtener un resultado tan extremo como el observado <b>si H₀ fuera cierta</b>. Si p ≤ α se rechaza H₀.</p></details>`;
+function render1(el){ el.innerHTML=CSS1; }
+
+// --- SIMULADOR S2: PROBABILIDAD Y CONTINGENCIA ---
+const P2=[{q:"Dos sucesos A y B son independientes cuando:",o:["No pueden ocurrir al mismo tiempo","La suma de sus probabilidades es igual a 1","La ocurrencia de uno no modifica la probabilidad del otro","Uno de ellos es el complemento del otro"]},{q:"La probabilidad condicional P(A | B) se calcula como:",o:["P(A ∩ B) / P(B)","P(A ∩ B) / P(A)","P(A) · P(B)","P(A) + P(B) − P(A ∩ B)"]},{q:"En una variable aleatoria continua, la probabilidad de que tome exactamente un valor concreto es:",o:["Un valor positivo, aunque muy pequeño","La densidad de la función en ese punto","Igual a la de cualquier otro valor","Cero: solo los intervalos tienen probabilidad"]},{q:"¿Cuál de las siguientes es una variable aleatoria discreta?",o:["El tiempo, en minutos, que tarda un estudiante en resolver una prueba","El número de respuestas correctas en una prueba de 20 preguntas","La estatura de los participantes de un curso","El peso de una muestra de estudiantes"]},{q:"La esperanza (valor esperado) de una variable aleatoria discreta representa:",o:["El valor que ocurre con mayor probabilidad","El valor central que deja el 50 % de la probabilidad a cada lado","El resultado que se obtendrá en la siguiente repetición","El promedio de los resultados a largo plazo, ponderado por sus probabilidades"]},{q:"Para que una tabla de valores y probabilidades sea una distribución de probabilidad discreta se requiere que:",o:["Las probabilidades sean no negativas y sumen 1","Las probabilidades sean todas iguales entre sí","Los valores de la variable sean enteros positivos","La suma de los valores de la variable sea igual a 1"]},{q:"En una tabla de contingencia, el chi-cuadrado de independencia contrasta la hipótesis nula de que:",o:["Las dos variables están asociadas","Las medias de los grupos son iguales","Las dos variables son independientes","La distribución de las variables es normal"]},{q:"En una tabla de contingencia se obtiene Sig. = 0,003 con α = 0,05. La interpretación adecuada es:",o:["Una variable causa los cambios en la otra","Hay evidencia de asociación entre las variables, sin establecer causalidad","Las dos variables son independientes","La probabilidad de que H₀ sea cierta es 0,003"]},{q:"Al agregar una tercera variable categórica como capa en una tabla de contingencia, se busca principalmente:",o:["Aumentar el número de casos disponibles para el análisis","Transformar las variables categóricas en variables numéricas","Eliminar las celdas con frecuencias esperadas bajas","Verificar si la asociación se mantiene, desaparece o cambia al controlar la tercera variable"]},{q:"Un cuestionario obtiene un alfa de Cronbach de 0,91. ¿Qué puede afirmarse?",o:["Hay alta consistencia interna, aunque eso no prueba la validez","El instrumento es válido y mide una sola dimensión","El instrumento mide con precisión lo que pretende medir","Las respuestas de los participantes son correctas"]}];
+const PRE={"Aciertos en 3 preguntas (p = 0,5)":[[0,.125],[1,.375],[2,.375],[3,.125]],"Dado equilibrado":[1,2,3,4,5,6].map(x=>[x,1/6]),"Moneda cargada (p cara = 0,7)":[[0,.3],[1,.7]]};
+let X=PRE["Aciertos en 3 preguntas (p = 0,5)"].map(r=>[...r]),sim=null;
+function m1(el){const S=X.reduce((s,r)=>s+r[1],0),ok=Math.abs(S-1)<1e-6&&X.every(r=>r[1]>=0),E=X.reduce((s,r)=>s+r[0]*r[1],0),V=X.reduce((s,r)=>s+(r[0]-E)**2*r[1],0);
+ const c=el.querySelector("#c1");
+ c.innerHTML=`<h2>Módulo interactivo: probabilidad</h2>
+ <div class="card"><div class="row"><span class="mut">Cargar ejemplo:</span>${Object.keys(PRE).map(k=>`<button class="g" data-p="${esc(k)}">${esc(k)}</button>`).join("")}</div>
+ <div class="sc"><table><tr><th>Valor x</th><th>Probabilidad P(x)</th><th></th></tr>${X.map((r,i)=>`<tr><td><input type="number" step="any" data-i="${i}" data-c="0" value="${r[0]}"></td><td><input type="number" step="any" min="0" data-i="${i}" data-c="1" value="${r[1]}"></td><td><button class="g" data-d="${i}">✕</button></td></tr>`).join("")}</table></div>
+ <button class="g" id="ad">Agregar valor</button>
+ <div class="${ok?"res":"w"}">Suma de probabilidades = ${f(S,4)}. ${ok?`Es una distribución válida. <b>E(X) = ${f(E)}</b> · Var(X) = ${f(V)} · Desv. típica = ${f(Math.sqrt(V))}`:"No es una distribución válida: las probabilidades deben ser no negativas y sumar 1."}</div>
+ ${ok?`<div class="sc">${bars(X.map(r=>r[0]),[X.map(r=>r[1])],["var(--acc)"])}</div>
+ <div class="row"><span>Simular</span><select id="sn">${[100,1000,10000].map(n=>`<option>${n}</option>`).join("")}</select><span>repeticiones</span><button id="sm">Simular</button></div>
+ ${sim?`<p>Media simulada: <b>${f(sim.m)}</b> frente a E(X) = ${f(E)}.</p><div class="sc">${bars(X.map(r=>r[0]),[X.map(r=>r[1]),sim.fr],["var(--acc)","var(--c2)"])}</div><p class="mut">Verde: teórica · Naranja: frecuencia relativa simulada. Con más repeticiones, ambas se acercan.</p>`:""}`:""}</div>`;
+ c.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{X=PRE[b.dataset.p].map(r=>[...r]);sim=null;m1(el)});
+ c.querySelectorAll("input").forEach(i=>i.onchange=()=>{X[+i.dataset.i][+i.dataset.c]=+i.value;sim=null;m1(el)});
+ c.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{X.splice(+b.dataset.d,1);sim=null;m1(el)});
+ c.querySelector("#ad").onclick=()=>{X.push([X.length?X[X.length-1][0]+1:0,0]);sim=null;m1(el)};
+ if(ok)c.querySelector("#sm").onclick=()=>{const n=+c.querySelector("#sn").value,co=new Array(X.length).fill(0);for(let k=0;k<n;k++){let u=Math.random()*S,j=0;while(j<X.length-1&&u>=X[j][1]){u-=X[j][1];j++}co[j]++}sim={fr:co.map(v=>v/n),m:co.reduce((s,v,j)=>s+v*X[j][0],0)/n};m1(el)};
 }
-window.S1={PREG,render};
+function xt(rows,ri,ci){const R=[...new Set(rows.map(r=>r[ri]))].sort(),C=[...new Set(rows.map(r=>r[ci]))].sort(),o=R.map(()=>C.map(()=>0));rows.forEach(r=>o[R.indexOf(r[ri])][C.indexOf(r[ci])]++);
+ const rt=o.map(a=>a.reduce((s,v)=>s+v,0)),ct=C.map((_,j)=>o.reduce((s,a)=>s+a[j],0)),n=rt.reduce((s,v)=>s+v,0);let chi=0,low=0;
+ o.forEach((a,i)=>a.forEach((v,j)=>{const e=rt[i]*ct[j]/n;if(e>0)chi+=(v-e)**2/e;if(e<5)low++}));const df=(R.length-1)*(C.length-1),cells=R.length*C.length;
+ return{R,C,o,rt,ct,n,chi,df,cells,low,p:df>0?gq(df/2,chi/2):null,v:df>0?Math.sqrt(chi/(n*Math.min(R.length-1,C.length-1))):null}}
+function ejem2(){const c=[["Avanzado","Presencial","Sí",27],["Avanzado","Presencial","No",3],["Avanzado","Virtual","Sí",78],["Avanzado","Virtual","No",12],["Básico","Presencial","Sí",45],["Básico","Presencial","No",45],["Básico","Virtual","Sí",13],["Básico","Virtual","No",17]],r=[];c.forEach(([a,b,d,n])=>{for(let i=0;i<n;i++)r.push([a,b,d])});return{h:["nivel","modalidad","aprobo"],r}}
+let D2=ejem2(),V2={r:1,c:2,l:-1,m:"f"};
+function tabla(t,pc){const cel=(v,i,j)=>{const d=pc==="f"?t.rt[i]:pc==="c"?t.ct[j]:t.n;return pc==="n"?v:`${v} <span class="mut">(${f(100*v/d,1)} %)</span>`};
+ return`<div class="sc"><table><tr><th></th>${t.C.map(c=>`<th>${esc(c)}</th>`).join("")}<th>Total</th></tr>${t.R.map((r,i)=>`<tr><td>${esc(r)}</td>${t.o[i].map((v,j)=>`<td>${cel(v,i,j)}</td>`).join("")}<td>${t.rt[i]}</td></tr>`).join("")}<tr><td>Total</td>${t.ct.map(v=>`<td>${v}</td>`).join("")}<td>${t.n}</td></tr></table></div>`}
+function resumen(t){if(t.df<1)return`<div class="w">Se necesitan al menos 2 categorías en cada variable.</div>`;const pl=100*t.low/t.cells;
+ return`<div class="res">Chi-cuadrado de Pearson = <b>${f(t.chi)}</b> · gl = ${t.df} · Sig. = <b>${fp(t.p)}</b> · V de Cramér = ${f(t.v)} · n = ${t.n}<br>Celdas con frecuencia esperada &lt; 5: ${t.low} de ${t.cells} (${f(pl,0)} %).${pl>20?" <b>Se incumple la condición habitual (al menos el 80 % de las celdas con esperada ≥ 5): interpreta con cautela.</b>":""}</div>`}
+function m2(el){const H=D2.h,sel=(id,v,none)=>`<select id="${id}">${none?`<option value="-1">Ninguna</option>`:""}${H.map((h,i)=>`<option value="${i}" ${i===v?"selected":""}>${esc(h)}</option>`).join("")}</select>`;
+ const rows=D2.r,ct=xt(rows,V2.r,V2.c);
+ let capas="";if(V2.l>=0&&V2.l!==V2.r&&V2.l!==V2.c)capas=[...new Set(rows.map(r=>r[V2.l]))].sort().map(L=>{const s=rows.filter(r=>r[V2.l]===L),t=xt(s,V2.r,V2.c);return`<h3>Capa: ${esc(H[V2.l])} = ${esc(L)}</h3>${tabla(t,V2.m)}${resumen(t)}`}).join("");
+ el.querySelector("#c2").innerHTML=`<h2>Módulo interactivo: tablas de contingencia</h2>
+ <div class="card"><div class="row"><button id="ej2" class="g">Cargar ejemplo (240 estudiantes)</button><button id="pg2" class="g">Pegar mis datos (CSV)</button></div>
+ <div id="pb2" hidden><textarea id="tx2" rows="4" placeholder="Primera fila con los nombres de las variables; una columna por variable categórica."></textarea><div class="row"><button id="ld2">Cargar</button><span id="er2" class="mut"></span></div></div>
+ <div class="row"><label>Filas ${sel("vr",V2.r)}</label><label>Columnas ${sel("vc",V2.c)}</label><label>Capa ${sel("vl",V2.l,1)}</label><label>Porcentajes <select id="vm">${[["f","por fila"],["c","por columna"],["t","del total"],["n","solo conteos"]].map(([k,t])=>`<option value="${k}" ${V2.m===k?"selected":""}>${t}</option>`).join("")}</select></label></div>
+ <h3>Total (sin capas)</h3>${tabla(ct,V2.m)}${resumen(ct)}${capas}
+ ${V2.l<0?`<p class="mut">Elige una variable en «Capa» para ver cómo cambia la tabla.</p>`:""}</div>`;
+ el.querySelector("#ej2").onclick=()=>{D2=ejem2();V2={r:1,c:2,l:-1,m:"f"};m2(el)};
+ el.querySelector("#pg2").onclick=()=>{el.querySelector("#pb2").hidden=!el.querySelector("#pb2").hidden};
+ el.querySelector("#ld2").onclick=()=>{const d=parse(el.querySelector("#tx2").value);if(!d||d.h.length<2){el.querySelector("#er2").textContent="No se pudo leer: revisa las columnas.";return}D2=d;V2={r:0,c:1,l:-1,m:"f"};m2(el)};
+ ["vr:r","vc:c","vl:l"].forEach(x=>{const[i,k]=x.split(":");el.querySelector("#"+i).onchange=e=>{V2[k]=+e.target.value;m2(el)}});el.querySelector("#vm").onchange=e=>{V2.m=e.target.value;m2(el)}}
+
+function render2(el){el.innerHTML=`<h2>Conceptos clave</h2><details open><summary>Probabilidad y sus reglas</summary><p>La probabilidad de un suceso es un número entre 0 y 1, y la del espacio muestral completo es 1. <b>Sucesos excluyentes</b> no pueden ocurrir a la vez: <i>P(A ∪ B) = P(A) + P(B)</i>. <b>Sucesos independientes</b>: saber que ocurrió uno no cambia la probabilidad del otro: <i>P(A ∩ B) = P(A)·P(B)</i>.</p></details><details open><summary>Variable aleatoria y distribución de probabilidad</summary><p>Una <b>variable aleatoria</b> asigna un número a cada resultado del azar. Su <b>distribución de probabilidad</b> indica qué valores toma y con qué probabilidad (las probabilidades suman 1). La <b>esperanza</b> es el promedio a largo plazo y la <b>varianza</b> mide su dispersión.</p></details><details open><summary>Tablas de contingencia y Alfa de Cronbach</summary><p>El <b>chi-cuadrado</b> en una tabla de contingencia contrasta la hipótesis de independencia. Un Sig. pequeño indica <b>asociación</b>, no causalidad. El <b>alfa de Cronbach</b> estima la <b>consistencia interna</b> de un instrumento (valores ≥ ,70 son aceptables). Un alfa alto no prueba validez.</p></details><div id="c1"></div><div id="c2"></div><div id="c3"></div>`; m1(el); m2(el); }
+
+return { P1, P2, render1, render2 };
 })();
 </script>
 
@@ -96,9 +133,8 @@ const SU="https://deisfckikietmupypzlz.supabase.co";
 const SK="sb_publishable__XetEygAawGocYqSj4snOw_MXvTE_ue";
 const CONTACTO="fpsoto@utpl.edu.ec · 0991219066";
 
-// El lunes 30 de nov a las 19:00 empieza la clase 1.
-const APERTURA_S1=new Date("2026-11-30T19:00:00-05:00"); 
-const POSTEST_ABIERTO=false; // El postest sigue bloqueado
+const APERTURA_S1=new Date("2026-11-25T19:00:00-05:00"); 
+const POSTEST_ABIERTO=false;
 const sb=supabase.createClient(SU,SK);
 
 const SEMANAS40=[
@@ -154,9 +190,14 @@ const SES=[
 {t:"Probabilidad",d:"Probabilidad y variable aleatoria, tablas de contingencia y alfa de Cronbach."},
 {t:"Estadística inferencial",d:"Muestreo, intervalos de confianza, ANOVA y correlaciones de Pearson, Kendall y Spearman."},
 {t:"Por definir"},{t:"Por definir"},{t:"Por definir"},{t:"Por definir"},{t:"Por definir"}];
-const PREG=window.S1?{1:S1.PREG}:{};
+
+const PREG = {
+  1: window.SIM ? SIM.P1 : [],
+  2: window.SIM ? SIM.P2 : []
+};
+
+const GENEROS=["Pop","Rock","Reggaetón","Salsa o cumbia","Baladas","Hip hop o rap","Electrónica","Clásica o instrumental","Otro"];
 const SAT=["La clase me pareció clara.","Me sentí motivado(a) a aprender.","Recomendaría este recurso a otros estudiantes.","La canción me ayudó a recordar los conceptos."];
-// TÍTULO ACTUALIZADO SEGÚN TU TUTOR
 const CONSENT="Usted participa en una investigación para el trabajo de titulación de la Maestría en Educación, mención Enseñanza de las Matemáticas (UTPL, 2026), titulada «Canciones generadas con inteligencia artificial y discriminación conceptual estadística». Su participación consiste en estudiar el contenido de cada semana, escuchar una canción y responder un cuestionario breve. Es voluntaria y puede retirarse en cualquier momento antes de enviar sus respuestas, sin consecuencia alguna. Sus respuestas son completamente anónimas: no se registra su nombre ni ningún dato que permita identificarle, y se analizarán de forma agrupada y se usarán únicamente con fines académicos. Al marcar la casilla, declara que ha leído esta información y acepta participar.";
 
 const $=s=>document.querySelector(s),app=$("#app");
@@ -181,9 +222,9 @@ async function home(){
    <button class="ses" id="post" ${POSTEST_ABIERTO?"":"disabled"}><b>Postest</b>${POSTEST_ABIERTO?`<span class="tag">Disponible</span>`:`<span class="mut">Se habilita al finalizar el módulo</span>`}</button>
  </div>
  <h2>Clases</h2>
- <p class="mut">La Clase 1 se abre el 30 de noviembre a las 19:00. Las siguientes se habilitan cada semana.</p>
+ <p class="mut">La Clase 1 y 2 ya están disponibles. Las siguientes se habilitan cada semana.</p>
  <div class="grid">${SES.map((s,i)=>{const n=i+1,open=(n<=ab)&&s.d,done=S.done[n];
- return `<button class="ses" data-n="${n}" ${open&&!done?"":"disabled"}><b>Clase ${n}: ${esc(s.t)}</b>${done?`<span class="tag">Completada</span>`:open?`<span class="tag">Abierta</span>`:`<span class="mut">${n===1?"Se abre el 30 de nov a las 19:00":"Se abre el "+fecha(n)}</span>`}</button>`}).join("")}</div>
+ return `<button class="ses" data-n="${n}" ${open&&!done?"":"disabled"}><b>Clase ${n}: ${esc(s.t)}</b>${done?`<span class="tag">Completada</span>`:open?`<span class="tag">Abierta</span>`:`<span class="mut">Se abre el ${fecha(n)}</span>`}</button>`}).join("")}</div>
 `;
  $("#pre").onclick=()=>prueba("pretest");
  $("#post").onclick=()=>prueba("postest");
@@ -270,7 +311,6 @@ function cuestionario40(tipo){
    const fila={participante:PT.nombre,tipo:PT.tipo,consentimiento:true,seg_total:Math.round((Date.now()-PT.t0)/1000)};
    PT.resp.forEach((v,i)=>fila["p"+(i+1)]=v);
    
-   // INSERT EN LA NUEVA TABLA PRUEBAS_MUSICA_V2
    const {error}=await sb.from("pruebas_musica_v2").insert(fila);
    if(error){
      btn.disabled=false;btn.textContent="Reintentar";
@@ -286,22 +326,38 @@ function cuestionario40(tipo){
 
 // ===== SESIÓN (CON CANCIÓN) =====
 let R,T;
-function pasos(a){return `<div class="steps">${["1 Contenido","2 Canción","3 Cuestionario"].map((x,i)=>`<span class="${i+1===a?"on":""}">${x}</span>`).join("")}</div>`}
+function pasos(a){
+ return `<div class="steps">
+   <button class="ghost" id="back" style="flex:0 0 auto; padding:4px 10px; font-size:0.85rem" title="Volver al inicio">← Atrás</button>
+   ${["1 Contenido","2 Canción","3 Cuestionario"].map((x,i)=>`<span class="${i+1===a?"on":""}">${x}</span>`).join("")}
+ </div>`;
+}
 function sesion(n){R={n,c:0,q:0,tot:0,ef:0,rep:0,fin:false,last:0,p:{},sat:{},gen:null};T=Date.now();contenido()}
+
 function contenido(){
  const s=SES[R.n-1];
  app.innerHTML=`${pasos(1)}<h1>Clase ${R.n}: ${esc(s.t)}</h1>
  <div class="card"><p>${esc(s.d)}</p></div>
- <div id="cn"><div class="pend"><b class="sans">Contenido de esta clase</b><p class="mut" style="margin:.4em 0 0">Aquí irán los conceptos y actividades (en construcción).</p></div></div>
+ <div id="cn">
+   ${R.n === 1 ? `<div class="pend"><b class="sans">Contenido de esta clase</b><p class="mut" style="margin:.4em 0 0">Aquí irán los conceptos y actividades.</p></div>` : ''}
+   ${R.n === 2 ? `<div class="s1" id="cn2"></div>` : ''}
+ </div>
  <div style="margin-top:14px"><button id="nx">Continuar a la canción</button></div>`;
- if(window.S1&&R.n===1)S1.render($("#cn"));
- $("#nx").onclick=()=>{R.c=Math.round((Date.now()-T)/1000);cancion()}
+ 
+ if(window.SIM && R.n===1) SIM.render1($("#cn"));
+ if(window.SIM && R.n===2) SIM.render2($("#cn2"));
+ 
+ $("#back").onclick=home;
+ $("#nx").onclick=()=>{R.c=Math.round((Date.now()-T)/1000);cancion()};
 }
 
 function cancion(){
  app.innerHTML=`${pasos(2)}<div class="listen"><h2 style="margin:0">Escucha con atención</h2><p style="margin:.3em 0">La letra no se muestra. Después responderás un cuestionario.</p>
  <audio id="au" controls controlsList="nodownload" src="${songUrl(R.n)}"></audio></div>
  <p class="mut" id="est"></p><div style="margin-top:14px"><button id="nx">Continuar al cuestionario</button></div>`;
+ 
+ $("#back").onclick=home;
+
  const a=$("#au");
  a.addEventListener("loadedmetadata",()=>{R.tot=Math.round(a.duration)});
  a.addEventListener("play",()=>{if(a.currentTime<1.5)R.rep++;R.last=a.currentTime});
@@ -316,8 +372,11 @@ function cuest(){
  const P=PREG[R.n]||[];
  app.innerHTML=`${pasos(3)}<h1>Cuestionario de la Clase ${R.n}</h1>
  <div class="card"><label><b>Ingresa tu Nombre y Apellido:</b></label><input type="text" id="nom" placeholder="Ejemplo: Ana Pérez" required></div>
- <div class="card">${P.map((x,i)=>`<div class="q"><b>${i+1}.</b> ${esc(x.q)}${x.o.map((o,j)=>`<label class="opt"><input type="radio" name="p${i+1}" value="${"abcde"[j]}"> ${"abcde"[j]}) ${esc(o)}</label>`).join("")}</div>`).join("")||`<p class="mut">Aún no hay preguntas para esta clase.</p>`}</div>
+ <div class="card">${P.map((x,i)=>`<div class="q"><b>${i+1}.</b> ${esc(x.q)}${x.o.map((o,j)=>`<label class="opt"><input type="radio" name="p${i+1}" value="${"abcd"[j]}"> ${"abcd"[j]}) ${esc(o)}</label>`).join("")}</div>`).join("")||`<p class="mut">Aún no hay preguntas para esta clase.</p>`}</div>
  
+ ${R.n === 1 ? `<div class="card"><div class="q"><b>¿Cuál es tu género de música favorito?</b>${GENEROS.map(g=>`<label class="opt"><input type="radio" name="gen" value="${esc(g)}"> ${esc(g)}</label>`).join("")}</div></div>` : ''}
+ ${R.n === 2 ? `<div class="card"><div class="q"><b>¿Qué género musical te gustaría escuchar en la próxima clase?</b>${GENEROS.map(g=>`<label class="opt"><input type="radio" name="gen" value="${esc(g)}"> ${esc(g)}</label>`).join("")}</div></div>` : ''}
+
  <div class="card">
    <b class="sans">Satisfacción</b><p class="mut">1 = muy en desacuerdo · 5 = muy de acuerdo</p>
    ${SAT.map((t,i)=>`<div class="q">${esc(t)}<div class="row">${[1,2,3,4,5].map(v=>`<label class="opt" style="display:inline-block;margin-right:12px"><input type="radio" name="sat${i+1}" value="${v}"> ${v}</label>`).join("")}</div></div>`).join("")}
@@ -326,18 +385,20 @@ function cuest(){
  <div class="card" style="border: 2px solid var(--hl); background: #fffcf0;">
    <b class="sans">Evaluación de la plataforma</b>
    <div class="q" style="margin-top:8px;">
-     <p><b>¿Encontró algún error dentro de la plataforma?</b></p>
-     <label class="opt"><input type="radio" name="hubo_error" value="no" required> No, todo funcionó correctamente.</label>
-     <label class="opt"><input type="radio" name="hubo_error" value="si" required> Sí, encontré un error.</label>
+     <p><b>Durante esta sesión, ¿notaste algo en la plataforma (contenido, simuladores, audio u otro recurso) que te pareciera incorrecto o inconsistente?</b></p>
+     <label class="opt"><input type="radio" name="hubo_error" value="no" required> No, todo me pareció coherente.</label>
+     <label class="opt"><input type="radio" name="hubo_error" value="si" required> Sí, noté algo.</label>
    </div>
    <div class="q">
-     <label><b>Si respondiste "Sí", describe el error (en qué sección y qué pasó):</b></label>
+     <label><b>Si respondiste "Sí", describe brevemente qué notaste y en qué parte:</b></label>
      <textarea name="detalle_error" rows="3" placeholder="Opcional..."></textarea>
    </div>
  </div>
 
  <button id="en">Enviar y finalizar</button>`;
  
+ $("#back").onclick=home;
+
  $("#en").onclick=async()=>{
   const v=nm=>{const o=document.querySelector(`input[name=${nm}]:checked`);return o?o.value:null};
   const nombre=$("#nom").value.trim();
@@ -353,6 +414,7 @@ function cuest(){
     seg_escucha_efectiva: R.ef,
     reproducciones: R.rep,
     completo_cancion: R.fin,
+    genero_musical: v("gen"),
     hubo_error: v("hubo_error"),
     detalle_error: document.querySelector('textarea[name="detalle_error"]').value.trim()
   };
@@ -360,12 +422,12 @@ function cuest(){
   let falta=false;
   P.forEach((x,i)=>{const r=v("p"+(i+1));if(!r)falta=true;fila["p"+(i+1)]=r});
   SAT.forEach((t,i)=>{const r=v("sat"+(i+1));if(!r)falta=true;fila["sat"+(i+1)]=+r});
+  if(!fila.genero_musical) falta=true;
   
-  if(falta){alert("Responde todas las preguntas de opción múltiple.");return}
-  if(!fila.hubo_error){alert("Responde la pregunta sobre si encontraste algún error.");return}
+  if(falta){alert("Responde todas las preguntas de opción múltiple, satisfacción y género musical.");return}
+  if(!fila.hubo_error){alert("Responde la pregunta sobre si notaste algo en la plataforma.");return}
 
   $("#en").disabled=true;
-  // INSERT EN LA TABLA SESIONES
   const {error}=await sb.from("sesiones").insert(fila);
   if(error){$("#en").disabled=false;alert("No se pudo guardar: "+error.message);return}
   S.done[R.n]=1;keep();
