@@ -35,7 +35,7 @@ input[type=text],select,textarea{width:100%;background:var(--card);border:1px so
 .steps{display:flex;gap:6px;margin:10px 0}
 .steps span{flex:1;text-align:center;font:500 .85rem "Bricolage Grotesque",sans-serif;padding:6px;border-radius:8px;background:var(--card);border:1px solid var(--line);color:var(--mut)}
 .steps .on{background:var(--acc);color:var(--on);border-color:var(--acc)}
-.msg{padding:8px 12px;border-left:4px solid var(--hl);margin:10px 0}
+.msg{padding:8px 12px;border-left:4px solid var(--hl);margin:10px 0; background: #fff;}
 details{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:8px 0;background:var(--card)}
 details summary{cursor:pointer;font:600 1.05rem "Bricolage Grotesque",sans-serif}
 /* Estilos para el simulador de la semana 2 */
@@ -371,24 +371,32 @@ function contenido(){
  ` : ''}
 
  <div class="row" style="margin-top:14px">
-   <button id="nx">Continuar ${R.n === 2 ? 'a la canción' : 'al cuestionario'}</button>
+   <button id="nx">Continuar a la canción</button>
    <button class="ghost" id="back">Volver al inicio</button>
  </div>`;
  
  if(window.SIM && R.n===1) SIM.render1($("#cn"));
  if(window.SIM && R.n===2) SIM.render2($("#cn2"));
  
-  $("#back").onclick=home;
+ $("#back").onclick=home;
  $("#nx").onclick=()=>{
    R.c=Math.round((Date.now()-T)/1000);
-   cancion(); // <--- AHORA SIEMPRE VA A LA CANCIÓN
+   cancion(R.n);
  };
 }
 
-function cancion(){
+function cancion(n){
+ const audioUrl = sb.storage.from("canciones").getPublicUrl("semana"+n+".mp3").data.publicUrl;
+ 
  app.innerHTML=`${pasos(2)}<div class="listen"><h2 style="margin:0">Escucha con atención</h2><p style="margin:.3em 0">La letra no se muestra. Después responderás un cuestionario.</p>
- <audio id="au" controls controlsList="nodownload" src="${songUrl(R.n)}"></audio></div>
- <p class="mut" id="est"></p><div class="row" style="margin-top:14px"><button id="nx">Continuar al cuestionario</button><button class="ghost" id="back">Volver al inicio</button></div>`;
+ <audio id="au" controls controlsList="nodownload" src="${audioUrl}"></audio></div>
+ 
+ <div class="msg" style="border-left-color:var(--acc); background:#eef8f6; margin-top:15px;">
+   <b>Recordatorio:</b> Al igual que en el pretest, tu participación es voluntaria y anónima. Para que tu esfuerzo cuente en esta investigación, es <b>indispensable que escuches la canción completa</b>. 
+ </div>
+
+ <p class="mut" id="est"></p>
+ <div class="row" style="margin-top:14px"><button id="nx">Continuar al cuestionario</button><button class="ghost" id="back">Volver al inicio</button></div>`;
  
  $("#back").onclick=home;
 
