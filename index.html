@@ -378,10 +378,10 @@ function contenido(){
  if(window.SIM && R.n===1) SIM.render1($("#cn"));
  if(window.SIM && R.n===2) SIM.render2($("#cn2"));
  
- $("#back").onclick=home;
+  $("#back").onclick=home;
  $("#nx").onclick=()=>{
    R.c=Math.round((Date.now()-T)/1000);
-   if(R.n === 1) { cuest(); } else { cancion(); }
+   cancion(); // <--- AHORA SIEMPRE VA A LA CANCIÓN
  };
 }
 
