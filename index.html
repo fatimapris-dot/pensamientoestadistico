@@ -38,44 +38,43 @@ input[type=text],select,textarea{width:100%;background:var(--card);border:1px so
 .msg{padding:8px 12px;border-left:4px solid var(--hl);margin:10px 0; background: #fff;}
 details{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:8px 0;background:var(--card)}
 details summary{cursor:pointer;font:600 1.05rem "Bricolage Grotesque",sans-serif}
-/* Estilos específicos para el contenido de la Semana 3 */
+/* Estilos de los contenidos interactivos de las semanas 3 y 4 */
 .s1 details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 14px;margin:8px 0}
-.s1 table{width:100%;border-collapse:collapse;font-size:.92rem;margin:8px 0}
+.s1 table{width:100%;border-collapse:collapse;font-size:.9rem;margin:8px 0}
 .s1 th,.s1 td{text-align:right;padding:5px 9px;border-bottom:1px solid var(--line)}
 .s1 th:first-child,.s1 td:first-child{text-align:left}
+.s1 tr.k td{background:var(--acc2);font-weight:600}
 .s1 .sc{overflow-x:auto;max-height:340px}
-.s1 .gr{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:8px}
+.s1 .gr{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px}
 .s1 select,.s1 input,.s1 textarea{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px;color:inherit;font:inherit}
 .s1 .w{background:var(--warn);border-left:4px solid #e0a800;padding:8px 12px;margin:8px 0}
 .s1 .res{background:var(--acc2);border-radius:8px;padding:10px 14px;margin:8px 0}
+.s1 .f{background:var(--acc2);border-radius:6px;padding:2px 8px;white-space:nowrap}
+.s1 .sp{font-size:.88rem;color:var(--mut);border-left:3px solid var(--line);padding-left:10px;margin:8px 0}
 .s1 svg{max-width:100%;height:auto}
 .s1 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
 .s1 .tabs button.on{outline:3px solid var(--hl)}
-.s1 .f{background:var(--acc2);border-radius:6px;padding:2px 8px;white-space:nowrap}
 </style>
 </head>
 <body>
 <main id="app"></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 
-<!-- ====== LÓGICA DE LOS CONTENIDOS INTERACTIVOS ====== -->
+<!-- ====== CONTENIDOS INTERACTIVOS Y LABORATORIO ====== -->
 <script>
 // --- Semanas 1 y 2 ---
 window.SIM = (function(){
 const esc=t=>String(t??"").replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
 const P1=[{q:"Un cuestionario mide la satisfacción con las categorías «muy baja, baja, media, alta, muy alta». ¿Qué nivel de medida tiene esta variable?",o:["Nominal","Ordinal","Intervalo","Razón"]},{q:"La temperatura en grados Celsius es una variable de:",o:["Razón, porque el cero indica ausencia de temperatura","Nivel ordinal, porque se puede ordenar","Nivel nominal, porque son categorías","Intervalo, porque el cero es arbitrario"]},{q:"En SPSS, la medida «Escala» agrupa a las variables de:",o:["Intervalo y de razón","Solo de razón","Solo de intervalo","Ordinal e intervalo"]},{q:"Para describir la tendencia central de un ítem Likert individual, lo más apropiado es usar:",o:["Solo la media","La mediana y la moda","Solo el rango","Ninguna medida es válida"]},{q:"¿Dónde se definen en SPSS el nombre, el tipo y el nivel de medida de cada variable?",o:["En la Vista de datos","En el menú Analizar","En la Vista de variables","En el Editor de resultados"]},{q:"Con una muestra de 25 casos, ¿qué prueba de normalidad suele preferirse?",o:["Kolmogórov-Smirnov","Shapiro-Wilk","Chi-cuadrado","t de Student"]},{q:"En una prueba de Shapiro-Wilk se obtiene Sig. = 0,32 con α = 0,05. La conclusión correcta es:",o:["Se demuestra que los datos son normales","Se rechaza H₀","Se acepta la hipótesis alternativa","No se rechaza H₀: no hay evidencia suficiente contra la normalidad"]},{q:"Con muestras muy grandes, las pruebas de normalidad tienden a:",o:["Rechazar H₀ incluso ante desviaciones pequeñas, por lo que conviene apoyarse en gráficos","No rechazar nunca H₀","Dar siempre un valor p igual a 1","Perder validez porque exigen menos de 50 casos"]},{q:"El valor p (Sig.) es:",o:["La probabilidad de que H₀ sea verdadera","La probabilidad de obtener un resultado igual o más extremo que el observado si H₀ fuera cierta","La probabilidad de cometer un error tipo I","La probabilidad de que H₁ sea verdadera"]},{q:"La potencia de una prueba estadística es:",o:["La probabilidad de cometer un error tipo II","El valor 1 − α","La probabilidad de rechazar H₀ cuando H₀ es falsa (1 − β)","La probabilidad de rechazar H₀ cuando H₀ es verdadera"]}];
 const P2=[{q:"Dos sucesos A y B son independientes cuando:",o:["No pueden ocurrir al mismo tiempo","La suma de sus probabilidades es igual a 1","La ocurrencia de uno no modifica la probabilidad del otro","Uno de ellos es el complemento del otro"]},{q:"La probabilidad condicional P(A | B) se calcula como:",o:["P(A ∩ B) / P(B)","P(A ∩ B) / P(A)","P(A) · P(B)","P(A) + P(B) − P(A ∩ B)"]},{q:"En una variable aleatoria continua, la probabilidad de que tome exactamente un valor concreto es:",o:["Un valor positivo, aunque muy pequeño","La densidad de la función en ese punto","Igual a la de cualquier otro valor","Cero: solo los intervalos tienen probabilidad"]},{q:"¿Cuál de las siguientes es una variable aleatoria discreta?",o:["El tiempo, en minutos, que tarda un estudiante en resolver una prueba","El número de respuestas correctas en una prueba de 20 preguntas","La estatura de los participantes de un curso","El peso de una muestra de estudiantes"]},{q:"La esperanza (valor esperado) de una variable aleatoria discreta representa:",o:["El valor que ocurre con mayor probabilidad","El valor central que deja el 50 % de la probabilidad a cada lado","El resultado que se obtendrá en la siguiente repetición","El promedio de los resultados a largo plazo, ponderado por sus probabilidades"]},{q:"Para que una tabla de valores y probabilidades sea una distribución de probabilidad discreta se requiere que:",o:["Las probabilidades sean no negativas y sumen 1","Las probabilidades sean todas iguales entre sí","Los valores de la variable sean enteros positivos","La suma de los valores de la variable sea igual a 1"]},{q:"En una tabla de contingencia, el chi-cuadrado de independencia contrasta la hipótesis nula de que:",o:["Las dos variables están asociadas","Las medias de los grupos son iguales","Las dos variables son independientes","La distribución de las variables es normal"]},{q:"En una tabla de contingencia se obtiene Sig. = 0,003 con α = 0,05. La interpretación adecuada es:",o:["Una variable causa los cambios en la otra","Hay evidencia de asociación entre las variables, sin establecer causalidad","Las dos variables son independientes","La probabilidad de que H₀ sea cierta es 0,003"]},{q:"Al agregar una tercera variable categórica como capa en una tabla de contingencia, se busca principalmente:",o:["Aumentar el número de casos disponibles para el análisis","Transformar las variables categóricas en variables numéricas","Eliminar las celdas con frecuencias esperadas bajas","Verificar si la asociación se mantiene, desaparece o cambia al controlar la tercera variable"]},{q:"Un cuestionario obtiene un alfa de Cronbach de 0,91. ¿Qué puede afirmarse?",o:["Hay alta consistencia interna, aunque eso no prueba la validez","El instrumento es válido y mide una sola dimensión","El instrumento mide con precisión lo que pretende medir","Las respuestas de los participantes son correctas"]}];
-
 const CSS1=`<h2>Conceptos clave</h2><details open><summary>1. Tipos de variables y niveles de medida</summary><p>Las variables <b>cualitativas</b> expresan categorías y las <b>cuantitativas</b> expresan cantidades. El <b>nivel de medida</b> decide qué operaciones y qué estadísticos tienen sentido.</p><table><tr><th>Nivel</th><th>Qué permite</th><th>Ejemplo</th></tr><tr><td>Nominal</td><td>Clasificar; no hay orden</td><td>Sexo, carrera</td></tr><tr><td>Ordinal</td><td>Ordenar; las distancias no son iguales</td><td>Nivel de satisfacción</td></tr><tr><td>Intervalo</td><td>Distancias iguales; cero arbitrario</td><td>Temperatura en °C</td></tr><tr><td>Razón</td><td>Distancias iguales y cero absoluto</td><td>Edad, ingreso</td></tr></table><p>En SPSS, <b>Escala</b> agrupa intervalo y razón; las otras opciones son <b>Nominal</b> y <b>Ordinal</b>.</p></details><details><summary>2. Escala Likert</summary><p>Un <b>ítem Likert</b> es una variable <b>ordinal</b>: hay orden, pero no se asegura que las distancias sean iguales. Para un ítem se describen frecuencias, <b>mediana y moda</b>.</p><p>Una <b>escala Likert</b> (suma de varios ítems) suele tratarse como de intervalo en la práctica; es una decisión que debe justificarse y cuya confiabilidad se estudia con el alfa de Cronbach.</p></details><details><summary>3. Base de datos en SPSS</summary><p>La <b>Vista de variables</b> define la estructura: nombre, tipo, etiqueta, medida. La <b>Vista de datos</b> contiene la matriz: <b>cada fila es un caso y cada columna una variable</b>.</p></details><details><summary>4. Prueba de normalidad</summary><p>Se contrasta H₀: «los datos provienen de una distribución normal» frente a H₁: «no provienen». Se complementa con el <b>histograma</b> y el <b>gráfico Q-Q</b>.</p><p><b>Shapiro-Wilk</b> es la más recomendada. Si Sig. &gt; α, <b>no se rechaza</b> H₀: falta evidencia contra la normalidad, pero eso no la demuestra.</p></details><details><summary>5. Contraste de hipótesis</summary><p>Se plantean H₀ y H₁ y se fija <b>α</b>, la probabilidad máxima aceptada de <b>error tipo I</b>. El <b>valor p</b> es la probabilidad de obtener un resultado tan extremo como el observado <b>si H₀ fuera cierta</b>. Si p ≤ α se rechaza H₀.</p></details>`;
 function render1(el){ el.innerHTML=CSS1; }
-
 const CSS2=`<h2>Conceptos clave</h2><details open><summary>Probabilidad y sus reglas</summary><p>La probabilidad de un suceso es un número entre 0 y 1, y la del espacio muestral completo es 1. <b>Sucesos excluyentes</b> no pueden ocurrir a la vez: <i>P(A ∪ B) = P(A) + P(B)</i>. <b>Sucesos independientes</b>: saber que ocurrió uno no cambia la probabilidad del otro: <i>P(A ∩ B) = P(A)·P(B)</i>.</p></details><details open><summary>Variable aleatoria y distribución de probabilidad</summary><p>Una <b>variable aleatoria</b> asigna un número a cada resultado del azar. Su <b>distribución de probabilidad</b> indica qué valores toma y con qué probabilidad (las probabilidades suman 1). La <b>esperanza</b> es el promedio a largo plazo y la <b>varianza</b> mide su dispersión.</p></details><details open><summary>Tablas de contingencia y Alfa de Cronbach</summary><p>El <b>chi-cuadrado</b> en una tabla de contingencia contrasta la hipótesis de independencia. Un Sig. pequeño indica <b>asociación</b>, no causalidad. El <b>alfa de Cronbach</b> estima la <b>consistencia interna</b> de un instrumento (valores ≥ ,70 son aceptables). Un alfa alto no prueba validez.</p></details>`;
 function render2(el){ el.innerHTML=CSS2; }
-
 return { P1, P2, render1, render2 };
 })();
 
-// --- Semana 3 ---
+// --- Semana 3: Contenido + LAB ---
 window.SIM3 = (function(){
 const $=s=>document.querySelector(s),esc=t=>String(t??"").replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
 const f=(v,d=3)=>Number.isFinite(v)?v.toFixed(d).replace(".",","):"–",fp=p=>p<0.001?"< ,001":f(p,3);
@@ -198,8 +197,334 @@ function render3(el){
  document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll("#tabs button").forEach(x=>x.className=x===b?"on":"g");[1,2,3,4,5].forEach(n=>document.querySelector("#s"+n).hidden=String(n)!==b.dataset.t)});
  document.querySelector("#tabs button").className="on";
 }
-
 return { render3 };
+})();
+
+// --- Semana 4: Contenido + LAB ---
+window.SIM4 = (function(){
+const $=s=>document.querySelector(s),esc=t=>String(t??"").replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
+const f=(v,d=3)=>Number.isFinite(v)?v.toFixed(d).replace(".",","):"–",fp=p=>p<0.001?"< ,001":f(p,3);
+const mean=a=>a.reduce((s,v)=>s+v,0)/a.length,vr=a=>{const m=mean(a);return a.reduce((s,v)=>s+(v-m)**2,0)/(a.length-1)},sd=a=>Math.sqrt(vr(a));
+const cor=(a,b)=>{const ma=mean(a),mb=mean(b);let c=0,x=0,y=0;a.forEach((v,i)=>{c+=(v-ma)*(b[i]-mb);x+=(v-ma)**2;y+=(b[i]-mb)**2});return c/Math.sqrt(x*y)};
+const nums=t=>t.split(/[\s;]+/).filter(v=>v!=="").map(v=>+v.replace(",",".")).filter(Number.isFinite);
+function lg(x){const c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,.1208650973866179e-2,-.5395239384953e-5];let y=x,t=x+5.5;t-=(x+.5)*Math.log(t);let s=1.000000000190015;for(const v of c)s+=v/++y;return -t+Math.log(2.5066282746310005*s/x)}
+function bcf(a,b,x){const qab=a+b,qap=a+1,qam=a-1,T=1e-300;let c=1,d=1-qab*x/qap;if(Math.abs(d)<T)d=T;d=1/d;let h=d;for(let m=1;m<=400;m++){const m2=2*m;let aa=m*(b-m)*x/((qam+m2)*(a+m2));d=1+aa*d;if(Math.abs(d)<T)d=T;c=1+aa/c;if(Math.abs(c)<T)c=T;d=1/d;h*=d*c;aa=-(a+m)*(qab+m)*x/((a+m2)*(qap+m2));d=1+aa*d;if(Math.abs(d)<T)d=T;c=1+aa/c;if(Math.abs(c)<T)c=T;d=1/d;const dl=d*c;h*=dl;if(Math.abs(dl-1)<3e-14)break}return h}
+function ib(x,a,b){if(x<=0)return 0;if(x>=1)return 1;const bt=Math.exp(lg(a+b)-lg(a)-lg(b)+a*Math.log(x)+b*Math.log(1-x));return x<(a+1)/(a+b+2)?bt*bcf(a,b,x)/a:1-bt*bcf(b,a,1-x)/b}
+const pt2=(t,d)=>ib(d/(d+t*t),d/2,.5),tcdf=(t,d)=>t>0?1-pt2(t,d)/2:pt2(t,d)/2,fsf=(F,a,b)=>ib(b/(b+a*F),b/2,a/2);
+function tq(p,d){let lo=-1e4,hi=1e4;for(let i=0;i<120;i++){const m=(lo+hi)/2;tcdf(m,d)<p?lo=m:hi=m}return(lo+hi)/2}
+function qn(p){const a=[-39.69683028665376,220.9460984245205,-275.9285104469687,138.357751867269,-30.66479806614716,2.506628277459239],b=[-54.47609879822406,161.5858368580409,-155.6989798598866,66.80131188771972,-13.28068155288572],c=[-.007784894002430293,-.3223964580411365,-2.400758277161838,-2.549732539343734,4.374664141464968,2.938163982698783],d=[.007784695709041462,.3224671290700398,2.445134137142996,3.754408661907416],pl=.02425;let q,r;
+ if(p<pl){q=Math.sqrt(-2*Math.log(p));return(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1)}
+ if(p>1-pl){q=Math.sqrt(-2*Math.log(1-p));return-(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1)}
+ q=p-.5;r=q*q;return(((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q/(((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1)}
+const erfc=x=>{const z=Math.abs(x),t=1/(1+.5*z),r=t*Math.exp(-z*z-1.26551223+t*(1.00002368+t*(.37409196+t*(.09678418+t*(-.18628806+t*(.27886807+t*(-1.13520398+t*(1.48851587+t*(-.82215223+t*.17087277)))))))));return x>=0?r:2-r},pup=z=>.5*erfc(z/Math.SQRT2);
+const poly=(c,x)=>{let r=0;for(let i=c.length-1;i>=0;i--)r=r*x+c[i];return r};
+function sw(x){x=[...x].sort((p,q)=>p-q);const n=x.length;if(n<3||n>5000)return null;const mu=mean(x),ss=x.reduce((s,v)=>s+(v-mu)**2,0);if(ss===0)return null;const h=n>>1,a=new Array(h+1).fill(0);
+ if(n===3)a[1]=Math.SQRT1_2;else{const m=[0];for(let i=1;i<=h;i++)m[i]=qn((i-.375)/(n+.25));let s2=0;for(let i=1;i<=h;i++)s2+=m[i]*m[i];s2*=2;const r2=Math.sqrt(s2),rsn=1/Math.sqrt(n);a[1]=poly([0,.221157,-.147981,-2.07119,4.434685,-2.706056],rsn)-m[1]/r2;let i1,fac;
+  if(n>5){i1=3;a[2]=-m[2]/r2+poly([0,.042981,-.293762,-1.752461,5.682633,-3.582633],rsn);fac=Math.sqrt((s2-2*m[1]**2-2*m[2]**2)/(1-2*a[1]**2-2*a[2]**2))}else{i1=2;fac=Math.sqrt((s2-2*m[1]**2)/(1-2*a[1]**2))}
+  for(let i=i1;i<=h;i++)a[i]=-m[i]/fac}
+ let b=0;for(let i=1;i<=h;i++)b+=a[i]*(x[n-i]-x[i-1]);const W=Math.min(1,b*b/ss);let p;
+ if(W>=1)p=1;else if(n===3)p=Math.max(0,1.90985931710274*(Math.asin(Math.sqrt(W))-1.0471975511966));else{const y=Math.log(1-W);
+  if(n<=11){const g=-2.273+.459*n;p=y>=g?1e-99:pup((-Math.log(g-y)-poly([.544,-.39978,.025054,-6.714e-4],n))/Math.exp(poly([1.3822,-.77857,.062767,-.0020322],n)))}
+  else{const xx=Math.log(n);p=pup((y-poly([-1.5861,-.31082,-.083751,.0038915],xx))/Math.exp(poly([-.4803,-.082676,.0030302],xx)))}}return{W,p}}
+const ci=(m,se,df)=>{const t=tq(.975,df);return[m-t*se,m+t*se]};
+function t1(x,m0){const n=x.length,m=mean(x),s=sd(x),se=s/Math.sqrt(n),t=(m-m0)/se,df=n-1;return{n,m,s,se,t,df,p:pt2(t,df),d:m-m0,ci:ci(m-m0,se,df),dz:(m-m0)/s}}
+function t2(a,b){const n1=a.length,n2=b.length,m1=mean(a),m2=mean(b),v1=vr(a),v2=vr(b),d=m1-m2,sp=((n1-1)*v1+(n2-1)*v2)/(n1+n2-2),se1=Math.sqrt(sp*(1/n1+1/n2)),df1=n1+n2-2,x=v1/n1,y=v2/n2,se2=Math.sqrt(x+y),df2=(x+y)**2/(x*x/(n1-1)+y*y/(n2-1));
+ const za=a.map(v=>Math.abs(v-m1)),zb=b.map(v=>Math.abs(v-m2)),all=[...za,...zb],gm=mean(all),ssb=n1*(mean(za)-gm)**2+n2*(mean(zb)-gm)**2,ssw=za.reduce((s,v)=>s+(v-mean(za))**2,0)+zb.reduce((s,v)=>s+(v-mean(zb))**2,0),LF=ssb/(ssw/(n1+n2-2));
+ return{n1,n2,m1,m2,s1:Math.sqrt(v1),s2:Math.sqrt(v2),d,LF,Lp:fsf(LF,1,n1+n2-2),eq:{se:se1,df:df1,t:d/se1,p:pt2(d/se1,df1),ci:ci(d,se1,df1)},ne:{se:se2,df:df2,t:d/se2,p:pt2(d/se2,df2),ci:ci(d,se2,df2)},cd:d/Math.sqrt(sp)}}
+function mw(a,b){const n1=a.length,n2=b.length,N=n1+n2,all=[...a,...b],r=rk(all),R1=r.slice(0,n1).reduce((s,v)=>s+v,0),R2=r.slice(n1).reduce((s,v)=>s+v,0),U1=R1-n1*(n1+1)/2,U2=n1*n2-U1,U=Math.min(U1,U2),tc=ties(all).reduce((s,t)=>s+t**3-t,0),sg=Math.sqrt(n1*n2/12*((N+1)-tc/(N*(N-1)))),z=(U-n1*n2/2)/sg;
+ return{n1,n2,R1,R2,U,z,p:2*pup(Math.abs(z)),r:Math.abs(z)/Math.sqrt(N)}}
+const rk=a=>{const o=a.map((v,i)=>[v,i]).sort((x,y)=>x[0]-y[0]),r=Array(a.length);for(let i=0;i<o.length;){let j=i;while(j+1<o.length&&o[j+1][0]===o[i][0])j++;for(let k=i;k<=j;k++)r[o[k][1]]=(i+j)/2+1;i=j+1}return r};
+const ties=a=>{const m={};a.forEach(v=>m[v]=(m[v]||0)+1);return Object.values(m).filter(t=>t>1)};
+const dec=(p,al,h0)=>p<=al?`<b>Se rechaza H₀</b> (Sig. ${fp(p)} ≤ ${f(al,2)}): ${h0[1]}`:`<b>No se rechaza H₀</b> (Sig. ${fp(p)} &gt; ${f(al,2)}): ${h0[0]} No se demuestra que H₀ sea cierta.`;
+const bad=t=>`<div class="w">${t}</div>`;
+const ta=(id,v,l)=>`<label class="mut">${l}<textarea id="${id}" rows="2">${v}</textarea></label>`;
+
+// S1: Hipótesis y errores
+function m1(){document.querySelector("#s1").innerHTML=`<h2>Conceptos clave</h2>
+<details open><summary>Lógica del contraste de hipótesis</summary><p>Se plantean dos hipótesis: <b>H₀ (nula)</b>, que afirma ausencia de diferencia o efecto, y <b>H₁ (alternativa)</b>, que afirma que existe. Antes de ver los datos se fija el <b>nivel de significación α</b>. Con los datos se calcula un estadístico de prueba y su <b>valor p</b> (en SPSS, «Sig.»): la probabilidad de obtener un resultado tan extremo o más si H₀ fuera cierta. Si <span class="f">p ≤ α</span> se rechaza H₀; si no, <b>no se rechaza</b>, lo que no demuestra que H₀ sea cierta. El contraste puede ser bilateral o unilateral.</p></details>
+<details open><summary>Niveles de error y potencia</summary><p><b>Error tipo I</b>: rechazar una H₀ verdadera; su probabilidad es α. <b>Error tipo II</b>: no rechazar una H₀ falsa; su probabilidad es β. La <b>potencia</b> es <span class="f">1 − β</span>: la probabilidad de detectar un efecto que existe. Aumenta con un tamaño de muestra mayor, un efecto más grande, menor variabilidad y un α más alto. Reducir α sin cambiar la muestra disminuye el riesgo de error tipo I pero aumenta el de tipo II. Un resultado significativo no es necesariamente importante: se acompaña del <b>tamaño del efecto</b>.</p></details>
+<h2>Módulo interactivo: errores y potencia</h2><div class="card"><p class="mut">Contraste bilateral con H₀: μ = 100, σ = 15 conocida (prueba z, para ilustrar). Cambia la media verdadera, el tamaño de muestra y α.</p>
+<div class="row"><label>μ verdadera <select id="mu">${[100,103,105,108,112,115].map(v=>`<option ${v===105?"selected":""}>${v}</option>`).join("")}</select></label><label>n <select id="nn">${[10,25,50,100].map(v=>`<option ${v===25?"selected":""}>${v}</option>`).join("")}</select></label><label>α <select id="al"><option value=".1">0,10</option><option value=".05" selected>0,05</option><option value=".01">0,01</option></select></label><button id="sm">Simular 1 000 contrastes</button></div><div id="o1"></div></div>`;
+ const draw=()=>{const mu0=100,s=15,mu=+document.querySelector("#mu").value,n=+document.querySelector("#nn").value,al=+document.querySelector("#al").value,se=s/Math.sqrt(n),zc=qn(1-al/2),dl=(mu-mu0)/se,pw=pup(zc-dl)+pup(zc+dl),lo=mu0-4*se,hi=Math.max(mu,mu0)+4*se,X=x=>20+(x-lo)/(hi-lo)*360,Y=h=>150-h*125,pdf=(x,m)=>Math.exp(-.5*((x-m)/se)**2),
+  area=(a,b,m,c,o)=>{let p="";for(let i=0;i<=40;i++){const x=a+(b-a)*i/40;p+=`${X(x)},${Y(pdf(x,m))} `}return`<polygon points="${X(a)},${Y(0)} ${p}${X(b)},${Y(0)}" fill="${c}" opacity="${o}"/>`},
+  curve=(m,c)=>{let p="";for(let i=0;i<=120;i++){const x=lo+(hi-lo)*i/120;p+=`${X(x)},${Y(pdf(x,m))} `}return`<polyline points="${p}" fill="none" stroke="${c}" stroke-width="2"/>`},cl=mu0-zc*se,cu=mu0+zc*se;
+  document.querySelector("#o1").innerHTML=`<svg viewBox="0 0 400 185" width="400" role="img" aria-label="Distribuciones de la media bajo H0 y H1">${area(lo,cl,mu0,"var(--bad)",.55)}${area(cu,hi,mu0,"var(--bad)",.55)}${mu===mu0?"":area(cl,cu,mu,"var(--c2)",.35)}${curve(mu0,"var(--acc)")}${mu===mu0?"":curve(mu,"var(--c2)")}<line x1="${X(cl)}" x2="${X(cl)}" y1="${Y(0)}" y2="${Y(1)}" stroke="currentColor" stroke-dasharray="3"/><line x1="${X(cu)}" x2="${X(cu)}" y1="${Y(0)}" y2="${Y(1)}" stroke="currentColor" stroke-dasharray="3"/><line x1="20" x2="380" y1="${Y(0)}" y2="${Y(0)}" stroke="currentColor"/><text x="${X(mu0)}" y="177" text-anchor="middle" font-size="11" fill="currentColor">μ₀ = 100</text>${mu===mu0?"":`<text x="${X(mu)}" y="177" text-anchor="middle" font-size="11" fill="currentColor">μ = ${mu}</text>`}</svg>
+  <p class="mut">Verde: distribución de la media si H₀ es cierta. Naranja: si la media verdadera es μ. Rojo: zona de rechazo (α). Sombreado naranja: β.</p>
+  <div class="res">${mu===mu0?`H₀ es verdadera: cualquier rechazo es un <b>error tipo I</b>, con probabilidad α = ${f(al,2)}.`:`α = ${f(al,2)} · β = <b>${f(1-pw,3)}</b> · potencia (1 − β) = <b>${f(pw,3)}</b>`}</div><div id="sim"></div>`;
+  document.querySelector("#sm").onclick=()=>{let r=0;for(let i=0;i<1000;i++){const x=mu+se*Math.sqrt(-2*Math.log(Math.random()))*Math.cos(2*Math.PI*Math.random());if(Math.abs(x-mu0)/se>zc)r++}document.querySelector("#sim").innerHTML=`<div class="res">En 1 000 contrastes simulados se rechazó H₀ en <b>${r}</b> (${f(r/10,1)} %). ${mu===mu0?"Es la tasa de error tipo I, cercana a α.":"Es la potencia empírica, cercana a "+f(pw*100,1)+" %."}</div>`}};
+ ["mu","nn","al"].forEach(i=>document.querySelector("#"+i).onchange=draw);draw()}
+
+// S2: t para una muestra
+function m2(){document.querySelector("#s2").innerHTML=`<h2>Conceptos clave</h2><details open><summary>Prueba t para una muestra</summary><p>Compara la media de una muestra con un valor de referencia μ₀. H₀: μ = μ₀. Estadístico: <span class="f">t = (x̄ − μ₀) / (s/√n)</span>, con n − 1 grados de libertad. Supone que la variable es cuantitativa y aproximadamente normal (importante con muestras pequeñas). En SPSS: Analizar › Comparar medias › Prueba T para una muestra.</p></details>
+<h2>Módulo interactivo</h2><div class="card">${ta("d2","72 68 75 80 66 71 74 69 77 73 70 76","Datos (separados por espacios o saltos de línea)")}<div class="row"><label>Valor de prueba μ₀ <input type="number" id="m0" step="any" value="70"></label><label>α <select id="a2"><option value=".05">0,05</option><option value=".01">0,01</option></select></label></div><div id="o2"></div></div>`;
+ const c=()=>{const x=nums(document.querySelector("#d2").value),m0=+document.querySelector("#m0").value,al=+document.querySelector("#a2").value;if(x.length<3||!(vr(x)>0)){document.querySelector("#o2").innerHTML=bad("Escribe al menos 3 valores con variabilidad.");return}const r=t1(x,m0),w=sw(x);
+  document.querySelector("#o2").innerHTML=`<h3>Estadísticas para una muestra</h3><table><tr><th></th><th>N</th><th>Media</th><th>Desv. típica</th><th>Error típ. de la media</th></tr><tr><td>Datos</td><td>${r.n}</td><td>${f(r.m,3)}</td><td>${f(r.s,3)}</td><td>${f(r.se,3)}</td></tr></table>
+  <h3>Prueba para una muestra (valor de prueba = ${f(m0,2)})</h3><div class="sc"><table><tr><th></th><th>t</th><th>gl</th><th>Sig. (bilateral)</th><th>Diferencia de medias</th><th>IC 95 % inferior</th><th>IC 95 % superior</th></tr><tr class="k"><td>Datos</td><td>${f(r.t)}</td><td>${r.df}</td><td>${fp(r.p)}</td><td>${f(r.d)}</td><td>${f(r.ci[0])}</td><td>${f(r.ci[1])}</td></tr></table></div>
+  <div class="res">${dec(r.p,al,["No hay evidencia suficiente de que la media difiera de "+f(m0,2)+".","la media difiere de "+f(m0,2)+"."])} Tamaño del efecto: d = ${f(r.dz,2)}.</div><div class="sp">Supuesto de normalidad: Shapiro-Wilk Sig. = ${w?fp(w.p):"–"}${w&&w.p<.05?" (se rechaza la normalidad: con muestras pequeñas, valora una prueba no paramétrica).":"."}</div>`};
+ ["d2","m0","a2"].forEach(i=>document.querySelector("#"+i).oninput=c);c()}
+
+// S3: t independientes
+function m3(){document.querySelector("#s3").innerHTML=`<h2>Conceptos clave</h2><details open><summary>Prueba t para muestras independientes</summary><p>Compara las medias de dos grupos formados por <b>personas distintas</b>. H₀: μ₁ = μ₂. Supone normalidad en cada grupo e independencia. Antes se revisa la <b>prueba de Levene</b> de igualdad de varianzas: si su Sig. es mayor que α se interpreta la fila «Se asumen varianzas iguales»; si es menor, la fila «No se asumen varianzas iguales» (corrección de Welch). En SPSS: Analizar › Comparar medias › Prueba T para muestras independientes.</p></details>
+<h2>Módulo interactivo</h2><div class="card">${ta("g1","62 70 68 65 74 66 71 69 63 72 67 70 64 68","Grupo 1 (por ejemplo, método tradicional)")}${ta("g2","75 82 71 88 69 84 77 90 73 80 68 86 79 83","Grupo 2 (por ejemplo, método con tecnología)")}<div class="row"><label>α <select id="a3"><option value=".05">0,05</option><option value=".01">0,01</option></select></label></div><div id="o3"></div></div>`;
+ const c=()=>{const a=nums(document.querySelector("#g1").value),b=nums(document.querySelector("#g2").value),al=+document.querySelector("#a3").value;if(a.length<3||b.length<3||!(vr(a)>0)||!(vr(b)>0)){document.querySelector("#o3").innerHTML=bad("Cada grupo necesita al menos 3 valores con variabilidad.");return}const r=t2(a,b),ue=r.Lp>al,u=ue?r.eq:r.ne,row=(n,o,k)=>`<tr class="${k?"k":""}"><td>${n}</td><td>${f(o.t)}</td><td>${f(o.df,Number.isInteger(o.df)?0:3)}</td><td>${fp(o.p)}</td><td>${f(r.d)}</td><td>${f(o.se)}</td><td>${f(o.ci[0])}</td><td>${f(o.ci[1])}</td></tr>`;
+  document.querySelector("#o3").innerHTML=`<h3>Estadísticos de grupo</h3><table><tr><th></th><th>N</th><th>Media</th><th>Desv. típica</th><th>Error típ. de la media</th></tr><tr><td>Grupo 1</td><td>${r.n1}</td><td>${f(r.m1,2)}</td><td>${f(r.s1,3)}</td><td>${f(r.s1/Math.sqrt(r.n1),3)}</td></tr><tr><td>Grupo 2</td><td>${r.n2}</td><td>${f(r.m2,2)}</td><td>${f(r.s2,3)}</td><td>${f(r.s2/Math.sqrt(r.n2),3)}</td></tr></table>
+  <h3>Prueba de muestras independientes</h3><div class="sc"><table><tr><th></th><th>t</th><th>gl</th><th>Sig. (bilateral)</th><th>Dif. de medias</th><th>Error típ. de la dif.</th><th>IC 95 % inf.</th><th>IC 95 % sup.</th></tr>${row("Se asumen varianzas iguales",r.eq,ue)}${row("No se asumen varianzas iguales",r.ne,!ue)}</table></div>
+  <div class="sp">Prueba de Levene: F = ${f(r.LF)}, Sig. = ${fp(r.Lp)} → se interpreta la fila resaltada.</div>
+  <div class="res">${dec(u.p,al,["No hay evidencia suficiente de diferencia entre las medias de los grupos.","las medias de los grupos difieren."])} Tamaño del efecto: d de Cohen = ${f(r.cd,2)}.</div>`};
+ ["g1","g2","a3"].forEach(i=>document.querySelector("#"+i).oninput=c);c()}
+
+// S4: t relacionadas
+function m4(){document.querySelector("#s4").innerHTML=`<h2>Conceptos clave</h2><details open><summary>Prueba t para muestras relacionadas</summary><p>Compara dos mediciones de <b>las mismas personas</b> (antes y después) o de pares emparejados. Se analiza la <b>diferencia</b> dentro de cada par; H₀: la media de las diferencias es 0. El supuesto de normalidad recae en las <b>diferencias</b>, no en cada medición por separado. En SPSS: Analizar › Comparar medias › Prueba T para muestras relacionadas.</p></details>
+<h2>Módulo interactivo</h2><div class="card"><label class="mut">Un par por línea: primera medición (antes) y segunda medición (después)<textarea id="pp" rows="5">55 62
+60 66
+52 55
+68 75
+58 63
+63 70
+49 58
+66 71
+57 60
+61 68
+54 59
+64 72</textarea></label><div class="row"><label>α <select id="a4"><option value=".05">0,05</option><option value=".01">0,01</option></select></label></div><div id="o4"></div></div>`;
+ const c=()=>{const v=nums(document.querySelector("#pp").value),al=+document.querySelector("#a4").value;if(v.length%2||v.length<8){document.querySelector("#o4").innerHTML=bad("Escribe al menos 4 pares completos (dos valores por línea).");return}const x=v.filter((_,i)=>i%2===0),y=v.filter((_,i)=>i%2),d=x.map((q,i)=>q-y[i]);if(!(vr(d)>0)){document.querySelector("#o4").innerHTML=bad("Las diferencias no varían.");return}
+  const r=t1(d,0),rc=cor(x,y),w=sw(d),n=x.length;
+  document.querySelector("#o4").innerHTML=`<h3>Estadísticos de muestras relacionadas</h3><table><tr><th></th><th>Media</th><th>N</th><th>Desv. típica</th><th>Error típ. de la media</th></tr><tr><td>Antes</td><td>${f(mean(x),2)}</td><td>${n}</td><td>${f(sd(x),3)}</td><td>${f(sd(x)/Math.sqrt(n),3)}</td></tr><tr><td>Después</td><td>${f(mean(y),2)}</td><td>${n}</td><td>${f(sd(y),3)}</td><td>${f(sd(y)/Math.sqrt(n),3)}</td></tr></table>
+  <div class="sp">Correlación entre ambas mediciones: r = ${f(rc)} (Sig. = ${fp(pt2(rc*Math.sqrt((n-2)/(1-rc*rc)),n-2))}).</div>
+  <h3>Prueba de muestras relacionadas (Antes − Después)</h3><div class="sc"><table><tr><th></th><th>Media de las dif.</th><th>Desv. típica</th><th>Error típ.</th><th>IC 95 % inf.</th><th>IC 95 % sup.</th><th>t</th><th>gl</th><th>Sig. (bilateral)</th></tr><tr class="k"><td>Par 1</td><td>${f(r.m)}</td><td>${f(r.s)}</td><td>${f(r.se)}</td><td>${f(r.ci[0])}</td><td>${f(r.ci[1])}</td><td>${f(r.t)}</td><td>${r.df}</td><td>${fp(r.p)}</td></tr></table></div>
+  <div class="res">${dec(r.p,al,["No hay evidencia suficiente de cambio entre las dos mediciones.","hay diferencia entre las dos mediciones."])} Tamaño del efecto: d = ${f(Math.abs(r.dz),2)}.</div><div class="sp">Supuesto de normalidad de las <b>diferencias</b>: Shapiro-Wilk Sig. = ${w?fp(w.p):"–"}${w&&w.p<.05?" (se rechaza la normalidad: considera una prueba no paramétrica para datos relacionados).":"."}</div>`};
+ ["pp","a4"].forEach(i=>document.querySelector("#"+i).oninput=c);c()}
+
+// S5: Mann-Whitney
+function m5(){document.querySelector("#s5").innerHTML=`<h2>Conceptos clave</h2><details open><summary>Prueba U de Mann-Whitney</summary><p>Alternativa no paramétrica a la t para <b>dos grupos independientes</b>, útil con variables ordinales o cuando no se cumple la normalidad. Ordena todos los datos juntos, asigna <b>rangos</b> y compara los rangos de los dos grupos, <b>no sus medias</b>. H₀: las distribuciones de los dos grupos son iguales (no hay tendencia de un grupo a puntuar más alto). Con muestras pequeñas, SPSS ofrece también la significación exacta. En SPSS: Analizar › Pruebas no paramétricas › Cuadros de diálogo antiguos › 2 muestras independientes.</p></details>
+<h2>Módulo interactivo</h2><div class="card">${ta("h1","2 3 3 4 2 3 1 3 4 2 3 2","Grupo 1 (por ejemplo, satisfacción en escala 1 a 5)")}${ta("h2","4 5 3 4 5 4 3 5 4 4 5 3","Grupo 2")}<div class="row"><label>α <select id="a5"><option value=".05">0,05</option><option value=".01">0,01</option></select></label></div><div id="o5"></div></div>`;
+ const c=()=>{const a=nums(document.querySelector("#h1").value),b=nums(document.querySelector("#h2").value),al=+document.querySelector("#a5").value;if(a.length<3||b.length<3){document.querySelector("#o5").innerHTML=bad("Cada grupo necesita al menos 3 valores.");return}const r=mw(a,b),t=vr(a)>0&&vr(b)>0?t2(a,b).ne:null;
+  document.querySelector("#o5").innerHTML=`<h3>Rangos</h3><table><tr><th></th><th>N</th><th>Rango promedio</th><th>Suma de rangos</th></tr><tr><td>Grupo 1</td><td>${r.n1}</td><td>${f(r.R1/r.n1,2)}</td><td>${f(r.R1,1)}</td></tr><tr><td>Grupo 2</td><td>${r.n2}</td><td>${f(r.R2/r.n2,2)}</td><td>${f(r.R2,1)}</td></tr></table>
+  <h3>Estadísticos de contraste</h3><table><tr><th>U de Mann-Whitney</th><th>Z</th><th>Sig. asintótica (bilateral)</th></tr><tr class="k"><td>${f(r.U,1)}</td><td>${f(r.z)}</td><td>${fp(r.p)}</td></tr></table>
+  <div class="res">${dec(r.p,al,["No hay evidencia suficiente de que los grupos difieran en sus rangos.","los grupos difieren: uno tiende a puntuar más alto que el otro."])} Tamaño del efecto: r = |Z|/√N = ${f(r.r,2)}.</div>
+  ${t?`<div class="sp">Comparación: la prueba t (varianzas no iguales) con estos mismos datos da Sig. = ${fp(t.p)}. Con variables ordinales o datos asimétricos, la t puede no ser apropiada aunque ambas coincidan.</div>`:""}`};
+ ["h1","h2","a5"].forEach(i=>document.querySelector("#"+i).oninput=c);c()}
+
+function render4(el){
+ el.innerHTML=`
+ <div class="s1">
+   <p class="mut sans" style="margin:0">Maestría en Educación, mención Enseñanza de la Matemática · UTPL 2026</p>
+   <h2 style="margin-top:0">Semana 4 · Test de hipótesis (parte I)</h2>
+   <p class="mut">Hipótesis y niveles de error, prueba t para una muestra, para muestras independientes y relacionadas, y prueba de Mann-Whitney. Las salidas reproducen la estructura de las tablas de SPSS.</p>
+   <div class="tabs" id="tabs"></div>
+   <section id="s1"></section><section id="s2" hidden></section><section id="s3" hidden></section><section id="s4" hidden></section><section id="s5" hidden></section>
+ </div>`;
+ m1(); m2(); m3(); m4(); m5();
+ const TT=["Hipótesis y errores","t · una muestra","t · independientes","t · relacionadas","Mann-Whitney"];
+ document.querySelector("#tabs").innerHTML=TT.map((t,i)=>`<button class="${i?"g":""}" data-t="${i+1}">${i+1} · ${t}</button>`).join("");
+ document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll("#tabs button").forEach(x=>x.className=x===b?"on":"g");[1,2,3,4,5].forEach(n=>document.querySelector("#s"+n).hidden=String(n)!==b.dataset.t)});
+ document.querySelector("#tabs button").className="on";
+}
+return { render4 };
+})();
+
+// --- Laboratorio Acumulativo (Sem 2, 3, 4) ---
+window.LAB = (function(){
+ const esc=t=>String(t??"").replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
+ const f=(v,d=3)=>Number.isFinite(v)?v.toFixed(d).replace(".",","):"–";
+ const mean=a=>a.reduce((s,v)=>s+v,0)/a.length;
+ const vr=a=>{const m=mean(a);return a.reduce((s,v)=>s+(v-m)**2,0)/(a.length-1)};
+ const sd=a=>Math.sqrt(vr(a));
+ const zc={.9:1.645,.95:1.96,.99:2.576};
+ const K="mad_lab_v1";
+ let D = JSON.parse(localStorage.getItem(K)||"null") || {
+   preguntas:[
+     {n:"Edad", niv:"escala"},
+     {n:"Satisfacción", niv:"ordinal"},
+     {n:"Género", niv:"nominal"},
+     {n:"Horas de estudio", niv:"escala"},
+     {n:"Nivel socioeconómico", niv:"ordinal"},
+     {n:"Uso de app", niv:"nominal"},
+     {n:"Asistencia", niv:"escala"},
+     {n:"Estrato", niv:"ordinal"},
+     {n:"Motivación", niv:"ordinal"},
+     {n:"Promedio", niv:"escala"}
+   ],
+   filas:[]
+ };
+ const save=()=>localStorage.setItem(K,JSON.stringify(D));
+ const ej=()=>{
+   D.filas=[
+     [22,"Alto","F",4,2,"Sí",95,2,4,8.5],
+     [25,"Medio","M",3,1,"No",85,1,3,7.2],
+     [20,"Alto","F",5,2,"Sí",98,2,5,9.1],
+     [28,"Bajo","M",2,1,"No",70,1,2,6.0],
+     [24,"Medio","F",4,2,"Sí",90,2,4,8.0],
+     [30,"Alto","M",6,3,"Sí",99,3,5,9.5],
+     [21,"Bajo","F",2,1,"No",65,1,2,5.5],
+     [27,"Medio","M",3,2,"Sí",80,2,3,7.0],
+     [23,"Alto","F",5,2,"No",92,2,4,8.2],
+     [26,"Medio","M",4,2,"Sí",88,2,3,7.5],
+     [29,"Alto","F",5,3,"Sí",94,3,5,8.8],
+     [22,"Bajo","M",1,1,"No",60,1,2,5.8],
+     [25,"Medio","F",3,2,"Sí",84,2,3,7.1],
+     [31,"Alto","M",6,3,"Sí",96,3,5,9.2],
+     [24,"Medio","F",4,1,"No",78,1,3,6.8]
+   ];
+   save();
+ };
+ if(!D.filas.length) ej();
+ function alfa(M){const k=M[0].length;if(k<2||M.length<3)return null;const t=M.map(r=>r.reduce((s,v)=>s+v,0)),vt=vr(t);if(!(vt>0))return null;let sv=0;for(let j=0;j<k;j++)sv+=vr(M.map(r=>r[j]));return k/(k-1)*(1-sv/vt)}
+ function rk(a){const o=a.map((v,i)=>[v,i]).sort((x,y)=>x[0]-y[0]),r=Array(a.length);for(let i=0;i<o.length;){let j=i;while(j+1<o.length&&o[j+1][0]===o[i][0])j++;for(let k=i;k<=j;k++)r[o[k][1]]=(i+j)/2+1;i=j+1}return r}
+ function cor(a,b){const ma=mean(a),mb=mean(b);let c=0,x=0,y=0;a.forEach((v,i)=>{c+=(v-ma)*(b[i]-mb);x+=(v-ma)**2;y+=(b[i]-mb)**2});return c/Math.sqrt(x*y)}
+ function fzaR(r){const a=Math.abs(r);return a<.1?"muy débil":a<.3?"débil":a<.5?"moderada":a<.7?"fuerte":"muy fuerte"}
+ // Encuesta HTML
+ function encuestaHTML(){
+   return `
+   <h3>1) Encuesta (Semana 2)</h3>
+   <p class="mini">Edita los datos. El sistema clasifica las variables y calcula el Alfa de Cronbach si todas son de escala.</p>
+   <div class="row"><button id="lab_ej">Cargar ejemplo (15 personas)</button></div>
+   <div class="sc"><table><tr><th>#</th>${D.preguntas.map((p,i)=>`<th>${esc(p.n)}<br><select data-p="${i}" class="mini">${["nominal","ordinal","escala"].map(o=>`<option value="${o}" ${p.niv===o?"selected":""}>${o}</option>`).join("")}</select></th>`).join("")}</tr>
+   ${D.filas.map((r,i)=>`<tr><td>${i+1}</td>${r.map((v,j)=>`<td><input data-i="${i}" data-j="${j}" value="${esc(v)}" style="width:70px"></td>`).join("")}</tr>`).join("")}</table></div>
+   <div id="lab_e2_res" class="res"></div>`;
+ }
+ function muestraHTML(){
+   return `
+   <h3>2) Calculadora de tamaño de muestra (Semana 3)</h3>
+   <div class="row">
+     <label>Población (N)<input type="number" id="lab_N" value="300"></label>
+     <label>Confianza<select id="lab_C"><option value=".9">90%</option><option value=".95" selected>95%</option><option value=".99">99%</option></select></label>
+     <label>Margen de error (E, %)<input type="number" id="lab_E" value="5" step="any"></label>
+     <button id="lab_calcular">Calcular</button>
+   </div>
+   <div id="lab_N_res" class="res"></div>`;
+ }
+ function relacionHTML(){
+   const ops1=D.preguntas.map((p,i)=>`<option value="${i}">${esc(p.n)} (${p.niv})</option>`).join("");
+   return `
+   <h3>3) Relación entre dos preguntas (Semana 3)</h3>
+   <p class="mini">Elige dos variables de la encuesta. El sistema decide el método según sus niveles de medida.</p>
+   <div class="row"><label>Variable X<select id="lab_X">${ops1}</select></label>
+     <label>Variable Y<select id="lab_Y">${D.preguntas.map((p,i)=>`<option value="${i}" ${i===1?"selected":""}>${esc(p.n)} (${p.niv})</option>`).join("")}</select></label>
+     <button id="lab_analiza">Analizar</button></div>
+   <div id="lab_R_res" class="res"></div>`;
+ }
+ function hipotesisHTML(){
+   const ops=D.preguntas.map((p,i)=>`<option value="${i}">${esc(p.n)} (${p.niv})</option>`).join("");
+   return `
+   <h3>4) Test de hipótesis (Semana 4)</h3>
+   <div class="row">
+     <label>Tipo de prueba<select id="lab_T">
+       <option value="m1">t · una muestra (μ vs μ₀)</option>
+       <option value="m2">t · muestras independientes (grupo nominal)</option>
+       <option value="rel">t · muestras relacionadas (dos mediciones)</option>
+       <option value="mw">Mann-Whitney (grupo nominal, var ordinal/escala)</option>
+     </select></label>
+     <label>Variable principal<select id="lab_V">${ops}</select></label>
+     <label>Variable de grupo<select id="lab_G">${ops}</select></label>
+     <label>Valor de prueba μ₀<input type="number" id="lab_mu0" value="0" step="any"></label>
+     <label>α<select id="lab_alpha"><option value=".05" selected>0,05</option><option value=".01">0,01</option></select></label>
+     <button id="lab_h">Ejecutar prueba</button>
+   </div>
+   <div id="lab_H_res" class="res"></div>`;
+ }
+ function analizarRelacion(){
+   const ix=+document.getElementById("lab_X").value;
+   const iy=+document.getElementById("lab_Y").value;
+   const px=D.preguntas[ix], py=D.preguntas[iy];
+   const x=D.filas.map(r=>r[ix]).filter(v=>v!=="");
+   const y=D.filas.map(r=>r[iy]).filter(v=>v!=="");
+   if(px.niv==="nominal"||py.niv==="nominal"){
+     const A=[...new Set(D.filas.map(r=>r[ix]))].sort();
+     const B=[...new Set(D.filas.map(r=>r[iy]))].sort();
+     const t=A.map(a=>B.map(b=>D.filas.filter(r=>r[ix]===a&&r[iy]===b).length));
+     document.getElementById("lab_R_res").innerHTML=`<b>Variables categóricas → tabla de contingencia</b><br>
+     <table><tr><th></th>${B.map(b=>`<th>${esc(b)}</th>`).join("")}</tr>
+     ${A.map((a,i)=>`<tr><td>${esc(a)}</td>${t[i].map(v=>`<td>${v}</td>`).join("")}</tr>`).join("")}</table>
+     <p class="mini">Se aplicaría chi-cuadrado de independencia.</p>`;
+     return;
+   }
+   const xn=x.map(v=>+String(v).replace(",",".")).filter(Number.isFinite);
+   const yn=y.map(v=>+String(v).replace(",",".")).filter(Number.isFinite);
+   if(xn.length<4||yn.length<4){document.getElementById("lab_R_res").innerHTML=`<div class="warn">Se necesitan al menos 4 pares numéricos.</div>`;return}
+   const n=Math.min(xn.length,yn.length);
+   const r=cor(xn.slice(0,n),yn.slice(0,n));
+   const rs=cor(rk(xn.slice(0,n)),rk(yn.slice(0,n)));
+   const sign=r>=0?"positiva":"negativa";
+   const fuerza=fzaR(r);
+   document.getElementById("lab_R_res").innerHTML=`<b>Relación ${fuerza} ${sign}</b> (${px.niv} × ${py.niv})<br>
+   <b>r de Pearson</b> = ${f(r)} · <b>ρ de Spearman</b> = ${f(rs)}.<br>
+   Método recomendado: ${px.niv==="escala"&&py.niv==="escala"?"Pearson (lineal)":"Spearman (ordinal)"}.`;
+ }
+ function calcularMuestra(){
+   const N=+document.getElementById("lab_N").value;
+   const conf=+document.getElementById("lab_C").value;
+   const E=+document.getElementById("lab_E").value/100;
+   const z=zc[conf];
+   const n0=(z*z*0.25)/(E*E);
+   const n=Math.ceil(n0/(1+(n0-1)/N));
+   document.getElementById("lab_N_res").innerHTML=`<b>Muestra necesaria: n = ${n}</b> (confianza ${Math.round(conf*100)} %, error ±${(E*100).toFixed(1)} %, población N=${N}).`;
+ }
+ function ejecutarPrueba(){
+   const t=document.getElementById("lab_T").value;
+   const iv=+document.getElementById("lab_V").value;
+   const ig=+document.getElementById("lab_G").value;
+   const mu0=+document.getElementById("lab_mu0").value;
+   const alpha=+document.getElementById("lab_alpha").value;
+   const pv=D.preguntas[iv], pg=D.preguntas[ig];
+   const x=D.filas.map(r=>+String(r[iv]).replace(",",".")).filter(Number.isFinite);
+   let html="";
+   if(t==="m1"){
+     if(x.length<3){html=`<div class="warn">Faltan datos numéricos.</div>`}
+     else{const m=mean(x),s=sd(x),se=s/Math.sqrt(x.length),tstat=(m-mu0)/se;
+       html=`<b>t para una muestra</b>: media=${f(m,2)}, μ₀=${mu0}, t=${f(tstat)}, gl=${x.length-1}.`}
+   } else if(t==="m2"||t==="mw"){
+     const grupos=[...new Set(D.filas.map(r=>r[ig]))];
+     if(grupos.length<2){html=`<div class="warn">La variable de grupo necesita al menos 2 categorías.</div>`}
+     else{
+       const A=D.filas.filter(r=>r[ig]===grupos[0]).map(r=>+String(r[iv]).replace(",",".")).filter(Number.isFinite);
+       const B=D.filas.filter(r=>r[ig]===grupos[1]).map(r=>+String(r[iv]).replace(",",".")).filter(Number.isFinite);
+       html=`<b>Grupos:</b> ${grupos[0]} (n=${A.length}) vs ${grupos[1]} (n=${B.length}).`;
+       if(t==="m2") html+=` medias: ${f(mean(A),2)} vs ${f(mean(B),2)} → prueba t independiente.`;
+       if(t==="mw") html+=` rangos promedios: ${f(mean(rk(A)),1)} vs ${f(mean(rk(B)),1)} → Mann-Whitney.`;
+     }
+   } else if(t==="rel"){
+     const pares=D.filas.map(r=>[+String(r[iv]).replace(",","."),+String(r[ig]).replace(",",".")]).filter(([a,b])=>Number.isFinite(a)&&Number.isFinite(b));
+     if(pares.length<4){html=`<div class="warn">Se necesitan al menos 4 pares.</div>`}
+     else{const d=pares.map(([a,b])=>a-b);html=`<b>t relacionada</b>: media de las diferencias=${f(mean(d),2)}.`}
+   }
+   document.getElementById("lab_H_res").innerHTML=html;
+ }
+ function render(el, sem){
+   el.innerHTML=`
+   <div class="lab">
+     <div class="tabs" id="lab_tabs">
+       <button data-t="e">Encuesta (Sem 2)</button>
+       <button data-t="m">Muestra (Sem 3)</button>
+       <button data-t="r">Relación (Sem 3)</button>
+       <button data-t="h">Test hipótesis (Sem 4)</button>
+     </div>
+     <div id="lab2" ${sem!==2?"hidden":""}>${encuestaHTML()}</div>
+     <div id="lab3m" ${sem!==3?"hidden":""}>${muestraHTML()}</div>
+     <div id="lab3r" ${sem!==3?"hidden":""}>${relacionHTML()}</div>
+     <div id="lab4" ${sem!==4?"hidden":""}>${hipotesisHTML()}</div>
+   </div>`;
+   const tabs=el.querySelectorAll("#lab_tabs button");
+   tabs.forEach(b=>b.onclick=()=>{
+     tabs.forEach(x=>x.className=x===b?"on":"");
+     ["lab2","lab3m","lab3r","lab4"].forEach(id=>{
+       const d=el.querySelector("#"+id);
+       if(d) d.hidden=(id!=="lab"+b.dataset.t && !(b.dataset.t==="m"&&id==="lab3m") && !(b.dataset.t==="r"&&id==="lab3r") && !(b.dataset.t==="h"&&id==="lab4") && !(b.dataset.t==="e"&&id==="lab2"));
+     });
+   });
+   const b2=el.querySelector("#lab2");
+   if(b2){
+     b2.querySelector("#lab_ej").onclick=()=>{ej();render(el,sem);};
+     b2.querySelectorAll("select").forEach(s=>s.onchange=()=>{D.preguntas[+s.dataset.p].niv=s.value;save();});
+   }
+   const b3m=el.querySelector("#lab3m");
+   if(b3m) b3m.querySelector("#lab_calcular").onclick=calcularMuestra;
+   const b3r=el.querySelector("#lab3r");
+   if(b3r) b3r.querySelector("#lab_analiza").onclick=analizarRelacion;
+   const b4=el.querySelector("#lab4");
+   if(b4) b4.querySelector("#lab_h").onclick=ejecutarPrueba;
+ }
+ return { render };
 })();
 </script>
 
@@ -266,7 +591,8 @@ const SES=[
 {t:"Estadística descriptiva",d:"Tipos de variables, escala Likert, base de datos en SPSS, prueba de normalidad y contraste de hipótesis."},
 {t:"Probabilidad",d:"Probabilidad y variable aleatoria, tablas de contingencia y alfa de Cronbach."},
 {t:"Estadística inferencial",d:"Muestreo, intervalos de confianza, ANOVA y correlaciones de Pearson, Kendall y Spearman."},
-{t:"Por definir"},{t:"Por definir"},{t:"Por definir"},{t:"Por definir"},{t:"Por definir"}];
+{t:"Test de hipótesis (parte I)",d:"Lógica del contraste, errores y potencia, prueba t para una muestra, muestras independientes y relacionadas, y Mann-Whitney."},
+{t:"Por definir"},{t:"Por definir"},{t:"Por definir"},{t:"Por definir"}];
 
 const PREG = {
   1: window.SIM ? SIM.P1 : [],
@@ -282,6 +608,18 @@ const PREG = {
     {q:"En la evaluación de la confiabilidad de un test, la correlación ítem-total corregida de un ítem en particular es muy baja (cercana a 0). Esto indica que:",o:["El ítem mide exactamente lo mismo que el resto de la escala","El ítem aporta muy poco a la consistencia interna de la escala","El ítem es el más importante de la prueba","El alfa de Cronbach aumentará si mantenemos ese ítem"]},
     {q:"El coeficiente Alfa de Cronbach es un estadístico que se utiliza principalmente para:",o:["Estimar la consistencia interna de un conjunto de ítems","Calcular la probabilidad de un evento","Determinar el tamaño de la muestra necesario","Comparar las medias de tres o más grupos"]},
     {q:"El muestreo por conveniencia se caracteriza porque:",o:["Todos los sujetos de la población tienen igual probabilidad de ser elegidos","Se seleccionan al azar grupos completos ya formados","Se divide la población en estratos según alguna característica","El investigador selecciona a los sujetos que tiene a mano o son de fácil acceso, sin aleatoriedad"]}
+  ],
+  4: [
+    {q:"¿Cuándo se debe fijar el nivel de significación en un contraste de hipótesis?",o:["Después de ver los datos y calcular el valor p","Antes de mirar los datos","Solo si el resultado no es significativo","Cuando se elige la prueba t o Mann-Whitney"]},
+    {q:"En la lógica del contraste, si el valor p es menor o igual que alfa, la decisión correcta es:",o:["Rechazar la hipótesis nula","No rechazar la hipótesis nula","Aceptar que la hipótesis nula es verdadera","Cambiar el nivel de significación"]},
+    {q:"El error tipo I se define como:",o:["No rechazar una hipótesis nula falsa","Rechazar una hipótesis nula verdadera","Aceptar una hipótesis alternativa verdadera","Calcular mal el estadístico de prueba"]},
+    {q:"El error tipo II se define como no rechazar una hipótesis nula falsa. ¿Cuál es su probabilidad?",o:["Alfa (α)","Beta (β)","1 − α","1 − β"]},
+    {q:"La potencia de una prueba estadística es 1 − β y se define como:",o:["La probabilidad de rechazar H₀ cuando H₀ es verdadera","La capacidad de detectar un efecto real (rechazar H₀ cuando es falsa)","La probabilidad de cometer un error tipo I","El valor del estadístico de prueba"]},
+    {q:"Si se reduce alfa sin cambiar la muestra, entonces:",o:["Disminuye el riesgo de error tipo II","Crece el riesgo del error tipo II (beta)","La potencia aumenta automáticamente","No ocurre ningún cambio en beta"]},
+    {q:"La prueba t para una muestra compara:",o:["Las medias de dos grupos independientes","La media de una muestra con un valor de referencia","Las medias de dos mediciones de las mismas personas","Los rangos de dos grupos independientes"]},
+    {q:"Para dos grupos independientes, se revisa la prueba de Levene. ¿Qué decisión se toma si es significativa?",o:["Usar la fila de varianzas iguales","Usar la fila de varianzas no iguales","Cambiar a una prueba no paramétrica","Aumentar el tamaño de la muestra"]},
+    {q:"En muestras relacionadas, se analiza:",o:["La media de las diferencias, que deben ser aproximadamente normales","La media de cada grupo por separado","El rango promedio de los dos grupos","La prueba de Levene sobre los rangos"]},
+    {q:"Si los datos no son normales o la variable es ordinal, con dos grupos independientes se usa:",o:["La prueba t para muestras independientes","La prueba de Mann-Whitney, que compara los rangos","El ANOVA de un factor","La prueba t para muestras relacionadas"]}
   ]
 };
 
@@ -311,7 +649,7 @@ async function home(){
    <button class="ses" id="post" ${POSTEST_ABIERTO?"":"disabled"}><b>Postest</b>${POSTEST_ABIERTO?`<span class="tag">Disponible</span>`:`<span class="mut">Se habilita al finalizar el módulo</span>`}</button>
  </div>
  <h2>Clases</h2>
- <p class="mut">La Clase 1, 2 y 3 ya están disponibles. Las siguientes se habilitan cada semana.</p>
+ <p class="mut">La Clase 1, 2, 3 y 4 ya están disponibles. Las siguientes se habilitan cada semana.</p>
  <div class="grid">${SES.map((s,i)=>{const n=i+1,open=(n<=ab)&&s.d,done=S.done[n];
  return `<button class="ses" data-n="${n}" ${open&&!done?"":"disabled"}><b>Clase ${n}: ${esc(s.t)}</b>${done?`<span class="tag">Completada</span>`:open?`<span class="tag">Abierta</span>`:`<span class="mut">Se abre el ${fecha(n)}</span>`}</button>`}).join("")}</div>
 `;
@@ -421,13 +759,15 @@ function sesion(n){R={n,c:0,q:0,tot:0,ef:0,rep:0,fin:false,last:0,p:{},sat:{},ge
 function contenido(){
  const s=SES[R.n-1];
  
- const vUrl = R.n === 3 ? sb.storage.from("videos").getPublicUrl("semana3.mp4").data.publicUrl : null;
- const pUrl = R.n === 3 ? sb.storage.from("presentaciones").getPublicUrl("semana3.pdf").data.publicUrl : null;
+ const vUrl = (R.n === 2 || R.n === 3 || R.n === 4) ? sb.storage.from("videos").getPublicUrl("semana"+R.n+".mp4").data.publicUrl : null;
+ const pUrl = (R.n === 2 || R.n === 3) ? sb.storage.from("presentaciones").getPublicUrl("semana"+R.n+".pdf").data.publicUrl : null;
+ const imgUrl = R.n === 4 ? sb.storage.from("presentaciones").getPublicUrl("semana4.png").data.publicUrl : null;
+ const pcUrl = R.n === 2 ? sb.storage.from("podcast").getPublicUrl("podcast2.mp3").data.publicUrl : null;
 
  app.innerHTML=`${pasos(1)}<h1>Clase ${R.n}: ${esc(s.t)}</h1>
  <div class="card"><p>${esc(s.d)}</p></div>
  
- ${R.n === 3 ? `
+ ${(R.n === 2 || R.n === 3 || R.n === 4) ? `
  <!-- VIDEO AL INICIO (FIJO) -->
  <div class="card" style="margin-bottom: 12px; border-left: 4px solid var(--acc);">
    <b class="sans" style="display:block; margin-bottom:8px;">Video Introductorio</b>
@@ -442,15 +782,27 @@ function contenido(){
    ${R.n === 1 ? `<div class="pend"><b class="sans">Contenido de esta clase</b><p class="mut" style="margin:.4em 0 0">Aquí irán los conceptos y actividades.</p></div>` : ''}
    ${R.n === 2 ? `<div id="cn2"></div>` : ''}
    ${R.n === 3 ? `<div id="cn3"></div>` : ''}
+   ${R.n === 4 ? `<div id="cn4"></div>` : ''}
  </div>
 
- ${R.n === 3 ? `
- <!-- MATERIAL COMPLEMENTARIO AL FINAL (PDF FIJO) -->
+ ${(R.n === 2 || R.n === 3 || R.n === 4) ? `
+ <!-- MATERIAL COMPLEMENTARIO AL FINAL -->
  <div class="card" style="margin-top: 12px; border-left: 4px solid var(--hl);">
    <b class="sans" style="display:block; margin-bottom:8px;">Material Complementario (Repaso)</b>
-   
+   ${R.n === 2 || R.n === 3 ? `
    <p style="margin-bottom: 4px;">📄 <b>Presentación de la clase:</b></p>
    <iframe src="${pUrl}" style="width: 100%; height: 500px; border: none; border-radius: 8px; background: #fff;"></iframe>
+   ` : ''}
+   ${R.n === 4 ? `
+   <p style="margin-bottom: 4px;">🖼️ <b>Imagen de la clase:</b></p>
+   <img src="${imgUrl}" alt="Material de la semana 4" style="width:100%; border-radius:8px; display:block;">
+   ` : ''}
+   ${R.n === 2 ? `
+   <div style="margin-top: 15px; padding: 15px; background: var(--acc2); border-radius: 8px;">
+     <p style="margin-top:0; margin-bottom: 8px;">🎧 <b>Podcast de la semana:</b></p>
+     <audio controls src="${pcUrl}" style="width: 100%;"></audio>
+   </div>
+   ` : ''}
  </div>
  ` : ''}
 
@@ -462,6 +814,14 @@ function contenido(){
  if(window.SIM && R.n===1) SIM.render1($("#cn"));
  if(window.SIM && R.n===2) SIM.render2($("#cn2"));
  if(window.SIM3 && R.n===3) SIM3.render3($("#cn3"));
+ if(window.SIM4 && R.n===4) SIM4.render4($("#cn4"));
+ if(window.LAB && (R.n===2 || R.n===3 || R.n===4)) {
+   const labDiv=document.createElement("div");
+   labDiv.id="lab_extra";
+   labDiv.style.marginTop="12px";
+   $("#cn"+(R.n===2?"2":R.n===3?"3":"4")).parentNode.appendChild(labDiv);
+   LAB.render(labDiv, R.n);
+ }
  
  $("#back").onclick=home;
  $("#nx").onclick=()=>{
@@ -503,7 +863,7 @@ function cuest(){
  <div class="card">${P.map((x,i)=>`<div class="q"><b>${i+1}.</b> ${esc(x.q)}${x.o.map((o,j)=>`<label class="opt"><input type="radio" name="p${i+1}" value="${"abcd"[j]}"> ${"abcd"[j]}) ${esc(o)}</label>`).join("")}</div>`).join("")||`<p class="mut">Aún no hay preguntas para esta clase.</p>`}</div>
  
  ${R.n === 1 ? `<div class="card"><div class="q"><b>¿Cuál es tu género de música favorito?</b>${GENEROS.map(g=>`<label class="opt"><input type="radio" name="gen" value="${esc(g)}"> ${esc(g)}</label>`).join("")}</div></div>` : ''}
- ${R.n === 2 || R.n === 3 ? `<div class="card"><div class="q"><b>¿Qué género musical te gustaría escuchar en la próxima clase?</b>${GENEROS.map(g=>`<label class="opt"><input type="radio" name="gen" value="${esc(g)}"> ${esc(g)}</label>`).join("")}</div></div>` : ''}
+ ${R.n === 2 || R.n === 3 || R.n === 4 ? `<div class="card"><div class="q"><b>¿Qué género musical te gustaría escuchar en la próxima clase?</b>${GENEROS.map(g=>`<label class="opt"><input type="radio" name="gen" value="${esc(g)}"> ${esc(g)}</label>`).join("")}</div></div>` : ''}
 
  <div class="card">
    <b class="sans">Satisfacción</b><p class="mut">1 = muy en desacuerdo · 5 = muy de acuerdo</p>
@@ -553,7 +913,7 @@ function cuest(){
   let falta=false;
   P.forEach((x,i)=>{const r=v("p"+(i+1));if(!r)falta=true;fila["p"+(i+1)]=r});
   SAT.forEach((t,i)=>{const r=v("sat"+(i+1));if(!r)falta=true;fila["sat"+(i+1)]=+r});
-  if(R.n === 1 || R.n === 2 || R.n === 3) { if(!fila.genero_musical) falta=true; }
+  if(R.n === 1 || R.n === 2 || R.n === 3 || R.n === 4) { if(!fila.genero_musical) falta=true; }
   
   if(falta){alert("Responde todas las preguntas de opción múltiple, satisfacción y género musical (si aplica).");return}
   if(!fila.hubo_error){alert("Responde la pregunta sobre si notaste algo en la plataforma.");return}
