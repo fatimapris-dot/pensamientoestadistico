@@ -173,7 +173,7 @@ function m4(){document.querySelector("#s4").innerHTML=`<h2>Conceptos clave</h2>
  document.querySelector("#xy").oninput=e=>{const v=nums(e.target.value);if(v.length>=8&&v.length%2===0){XY=v.reduce((a,_,i)=>i%2?a:[...a,[v[i],v[i+1]]],[]);calc()}};calc()}
 
 // S5: Confiabilidad
-function ej5(){const r=rng(11),l=[1,.9,.9,.8,.15,-.6],rows=Array.from({length:50},()=>{const g=nrm(r);return l.map(a=>Math.min(5,Math.max(1,Math.round(3+.9*a*g+.7*nrm(r)))))});return{h:l.map((_,i)=>"item"+(i+1)),r:rows}}
+function ej5(){const r=rng(11),l=[1,.9,.9,.8,.15,-.6],rows=Array.from({length:50},()=>{const g=nrm(r);return l.map(a=>Math.min(5,Math.max(1,Math.round(3+.9*a*g+.7*nrm(r))))) });return{h:l.map((_,i)=>"item"+(i+1)),r:rows}}
 let D5=ej5();
 function m5(){const H=D5.h,M=D5.r.map(r=>r.map(v=>+String(v).replace(",","."))).filter(r=>r.every(Number.isFinite)),a=alfa(M),tot=M.map(r=>r.reduce((s,v)=>s+v,0));
  const it=H.map((h,j)=>{const x=M.map(r=>r[j]),r=cor(x,tot.map((t,i)=>t-x[i])),ad=H.length>2?alfa(M.map(q=>q.filter((_,i)=>i!==j))):null;return{h,r,ad,c:r<0?"Negativa: revisa si es un ítem inverso":r<.2?"Candidato a eliminación":r<.3?"Revisar":"Adecuado"}});
@@ -323,6 +323,224 @@ function render4(el){
 return { render4 };
 })();
 
+// --- Semana 5: Test de hipótesis (parte II) ---
+window.SIM5 = (function(){
+const $=s=>document.querySelector(s),esc=t=>String(t??"").replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
+const f=(v,d=3)=>Number.isFinite(v)?v.toFixed(d).replace(".",","):"–",fp=p=>p<0.001?"< ,001":f(p,3);
+const mean=a=>a.reduce((s,v)=>s+v,0)/a.length,vr=a=>{const m=mean(a);return a.reduce((s,v)=>s+(v-m)**2,0)/(a.length-1)},sd=a=>Math.sqrt(vr(a));
+const nums=t=>t.split(/[\s;]+/).filter(v=>v!=="").map(v=>+v.replace(",",".")).filter(Number.isFinite);
+function lg(x){const c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,.1208650973866179e-2,-.5395239384953e-5];let y=x,t=x+5.5;t-=(x+.5)*Math.log(t);let s=1.000000000190015;for(const v of c)s+=v/++y;return -t+Math.log(2.5066282746310005*s/x)}
+function bcf(a,b,x){const qab=a+b,qap=a+1,qam=a-1,T=1e-300;let c=1,d=1-qab*x/qap;if(Math.abs(d)<T)d=T;d=1/d;let h=d;for(let m=1;m<=400;m++){const m2=2*m;let aa=m*(b-m)*x/((qam+m2)*(a+m2));d=1+aa*d;if(Math.abs(d)<T)d=T;c=1+aa/c;if(Math.abs(c)<T)c=T;d=1/d;h*=d*c;aa=-(a+m)*(qab+m)*x/((a+m2)*(qap+m2));d=1+aa*d;if(Math.abs(d)<T)d=T;c=1+aa/c;if(Math.abs(c)<T)c=T;d=1/d;const dl=d*c;h*=dl;if(Math.abs(dl-1)<3e-14)break}return h}
+function ib(x,a,b){if(x<=0)return 0;if(x>=1)return 1;const bt=Math.exp(lg(a+b)-lg(a)-lg(b)+a*Math.log(x)+b*Math.log(1-x));return x<(a+1)/(a+b+2)?bt*bcf(a,b,x)/a:1-bt*bcf(b,a,1-x)/b}
+const pt2=(t,d)=>ib(d/(d+t*t),d/2,.5),tcdf=(t,d)=>t>0?1-pt2(t,d)/2:pt2(t,d)/2,fsf=(F,a,b)=>ib(b/(b+a*F),b/2,a/2);
+function tq(p,d){let lo=-1e4,hi=1e4;for(let i=0;i<120;i++){const m=(lo+hi)/2;tcdf(m,d)<p?lo=m:hi=m}return(lo+hi)/2}
+function qn(p){const a=[-39.69683028665376,220.9460984245205,-275.9285104469687,138.357751867269,-30.66479806614716,2.506628277459239],b=[-54.47609879822406,161.5858368580409,-155.6989798598866,66.80131188771972,-13.28068155288572],c=[-.007784894002430293,-.3223964580411365,-2.400758277161838,-2.549732539343734,4.374664141464968,2.938163982698783],d=[.007784695709041462,.3224671290700398,2.445134137142996,3.754408661907416],pl=.02425;let q,r;
+ if(p<pl){q=Math.sqrt(-2*Math.log(p));return(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1)}
+ if(p>1-pl){q=Math.sqrt(-2*Math.log(1-p));return-(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1)}
+ q=p-.5;r=q*q;return(((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q/(((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1)}
+const erfc=x=>{const z=Math.abs(x),t=1/(1+.5*z),r=t*Math.exp(-z*z-1.26551223+t*(1.00002368+t*(.37409196+t*(.09678418+t*(-.18628806+t*(.27886807+t*(-1.13520398+t*(1.48851587+t*(-.82215223+t*.17087277)))))))));return x>=0?r:2-r},pup=z=>.5*erfc(z/Math.SQRT2);
+const poly=(c,x)=>{let r=0;for(let i=c.length-1;i>=0;i--)r=r*x+c[i];return r};
+function sw(x){x=[...x].sort((p,q)=>p-q);const n=x.length;if(n<3||n>5000)return null;const mu=mean(x),ss=x.reduce((s,v)=>s+(v-mu)**2,0);if(ss===0)return null;const h=n>>1,a=new Array(h+1).fill(0);
+ if(n===3)a[1]=Math.SQRT1_2;else{const m=[0];for(let i=1;i<=h;i++)m[i]=qn((i-.375)/(n+.25));let s2=0;for(let i=1;i<=h;i++)s2+=m[i]*m[i];s2*=2;const r2=Math.sqrt(s2),rsn=1/Math.sqrt(n);a[1]=poly([0,.221157,-.147981,-2.07119,4.434685,-2.706056],rsn)-m[1]/r2;let i1,fac;
+  if(n>5){i1=3;a[2]=-m[2]/r2+poly([0,.042981,-.293762,-1.752461,5.682633,-3.582633],rsn);fac=Math.sqrt((s2-2*m[1]**2-2*m[2]**2)/(1-2*a[1]**2-2*a[2]**2))}else{i1=2;fac=Math.sqrt((s2-2*m[1]**2)/(1-2*a[1]**2))}
+  for(let i=i1;i<=h;i++)a[i]=-m[i]/fac}
+ let b=0;for(let i=1;i<=h;i++)b+=a[i]*(x[n-i]-x[i-1]);const W=Math.min(1,b*b/ss);let p;
+ if(W>=1)p=1;else if(n===3)p=Math.max(0,1.90985931710274*(Math.asin(Math.sqrt(W))-1.0471975511966));else{const y=Math.log(1-W);
+  if(n<=11){const g=-2.273+.459*n;p=y>=g?1e-99:pup((-Math.log(g-y)-poly([.544,-.39978,.025054,-6.714e-4],n))/Math.exp(poly([1.3822,-.77857,.062767,-.0020322],n)))}
+  else{const xx=Math.log(n);p=pup((y-poly([-1.5861,-.31082,-.083751,.0038915],xx))/Math.exp(poly([-.4803,-.082676,.0030302],xx)))}}return{W,p}}
+const ci=(m,se,df)=>{const t=tq(.975,df);return[m-t*se,m+t*se]};
+function t1(x,m0){const n=x.length,m=mean(x),s=sd(x),se=s/Math.sqrt(n),t=(m-m0)/se,df=n-1;return{n,m,s,se,t,df,p:pt2(t,df),ci:ci(m-m0,se,df),dz:(m-m0)/s}}
+function t2(a,b){const n1=a.length,n2=b.length,m1=mean(a),m2=mean(b),v1=vr(a),v2=vr(b),d=m1-m2,sp=((n1-1)*v1+(n2-1)*v2)/(n1+n2-2),se1=Math.sqrt(sp*(1/n1+1/n2)),df1=n1+n2-2,x=v1/n1,y=v2/n2,se2=Math.sqrt(x+y),df2=(x+y)**2/(x*x/(n1-1)+y*y/(n2-1));
+ const za=a.map(v=>Math.abs(v-m1)),zb=b.map(v=>Math.abs(v-m2)),all=[...za,...zb],gm=mean(all),ssb=n1*(mean(za)-gm)**2+n2*(mean(zb)-gm)**2,ssw=za.reduce((s,v)=>s+(v-mean(za))**2,0)+zb.reduce((s,v)=>s+(v-mean(zb))**2,0),LF=ssb/(ssw/(n1+n2-2));
+ return{n1,n2,m1,m2,s1:Math.sqrt(v1),s2:Math.sqrt(v2),d,LF,Lp:fsf(LF,1,n1+n2-2),eq:{se:se1,df:df1,t:d/se1,p:pt2(d/se1,df1),ci:ci(d,se1,df1)},ne:{se:se2,df:df2,t:d/se2,p:pt2(d/se2,df2),ci:ci(d,se2,df2)},cd:d/Math.sqrt(sp)}}
+function ks1(x){x=[...x].sort((a,b)=>a-b);const n=x.length,m=mean(x),s=sd(x);if(!(s>0))return null;let D=0;x.forEach((v,i)=>{const F=(i+1)/n,G=pup((v-m)/s);D=Math.max(D,Math.abs(F-G),Math.abs(i/n-G))});return{D,n,p:Math.exp(-2*n*D*D)}}
+const rk=a=>{const o=a.map((v,i)=>[v,i]).sort((x,y)=>x[0]-y[0]),r=Array(a.length);for(let i=0;i<o.length;){let j=i;while(j+1<o.length&&o[j+1][0]===o[i][0])j++;for(let k=i;k<=j;k++)r[o[k][1]]=(i+j)/2+1;i=j+1}return r};
+const ties=a=>{const m={};a.forEach(v=>m[v]=(m[v]||0)+1);return Object.values(m).filter(t=>t>1)};
+function kw(G){const all=G.flat(),N=all.length,r=rk(all);let i=0;const R=G.map(g=>{let s=0;for(let j=0;j<g.length;j++)s+=r[i++];return s});const H=12/(N*(N+1))*G.reduce((s,g,j)=>s+R[j]*R[j]/g.length,0)-3*(N+1),tc=ties(all).reduce((s,t)=>s+t**3-t,0),C=1-tc/(N**3-N);return{N,H,p:1-ib((H/C)/2,(G.length-1)/2,.5),R}}
+function wilcoxon(a,b){const d=a.map((v,i)=>v-b[i]).filter(v=>v!==0),n=d.length,ad=d.map(Math.abs),r=rk(ad),W=r.reduce((s,v,i)=>s+(d[i]>0?v:0),0),mu=n*(n+1)/4,sg=Math.sqrt(n*(n+1)*(2*n+1)/24-(ties(ad).reduce((s,t)=>s+t**3-t,0))/48),z=(W-mu)/sg;return{n,W,z,p:2*pup(Math.abs(z))}}
+function mw(a,b){const n1=a.length,n2=b.length,N=n1+n2,all=[...a,...b],r=rk(all),R1=r.slice(0,n1).reduce((s,v)=>s+v,0),R2=r.slice(n1).reduce((s,v)=>s+v,0),U1=R1-n1*(n1+1)/2,U2=n1*n2-U1,U=Math.min(U1,U2),tc=ties(all).reduce((s,t)=>s+t**3-t,0),sg=Math.sqrt(n1*n2/12*((N+1)-tc/(N*(N-1)))),z=(U-n1*n2/2)/sg;return{n1,n2,R1,R2,U,z,p:2*pup(Math.abs(z)),r:Math.abs(z)/Math.sqrt(N)}}
+const dec=(p,al)=>p<=al?`<b>Se rechaza H₀</b> (Sig. ${fp(p)} ≤ ${f(al,2)}).`:`<b>No se rechaza H₀</b> (Sig. ${fp(p)} &gt; ${f(al,2)}).`;
+const bad=t=>`<div class="w">${t}</div>`;
+const ta=(id,v,l)=>`<label class="mut">${l}<textarea id="${id}" rows="2">${v}</textarea></label>`;
+const T=[6.7,7.0,6.5,7.2,6.9,7.1,6.8,7.3,6.6,7.0,6.8,6.9,7.2,7.1,6.7,7.4,6.5,6.9,7.0,7.1];
+const A=[8.5,6.9,9.5,7.8,8.1,6.0,8.9,7.4,9.1,7.2,8.0,6.6,8.3,7.6,8.8,7.5,9.3,7.9,6.4,8.2];
+const PRE=[6.5,7.2,6.8,7.5,7.1,6.9,7.8,7.3,6.6,7.0,7.5,6.3,7.7,7.2,6.9,7.4,6.8,7.5,7.0,7.2];
+const POST=[7.2,7.5,7.8,7.6,8.0,7.4,8.2,8.5,7.7,7.6,8.0,7.7,7.5,8.0,7.3,8.3,7.0,8.2,7.6,8.2];
+
+function p1(){
+ document.querySelector("#s5_1").innerHTML=`
+ <h2>Conceptos clave</h2>
+ <details open><summary>1. Resolución y presentación del resultado de un test</summary>
+   <p>Un contraste se presenta con los 8 pasos: 1) objetivo, 2) tipo de variable, 3) tipo de muestras, 4) hipótesis, 5) α, 6) supuestos, 7) prueba, 8) interpretación. En la redacción final deben aparecer el estadístico, los gl, el valor p, la decisión y una interpretación contextualizada con el tamaño del efecto.</p>
+ </details>
+ <details open><summary>2. Contraste para una proporción</summary>
+   <p>H₀: π = π₀. Estadístico <span class="f">z = (p̂ − π₀) / √(π₀(1−π₀)/n)</span>. Condición habitual: n·π₀ ≥ 10 y n·(1−π₀) ≥ 10. Si no se cumple, se usa la prueba binomial exacta.</p>
+ </details>
+ <details open><summary>3. Kolmogorov-Smirnov (una y dos muestras)</summary>
+   <p><b>Una muestra</b>: contrasta si los datos siguen una distribución especificada. <b>Dos muestras</b>: contrasta si dos muestras provienen de la misma distribución. El estadístico D es la máxima distancia vertical entre las funciones de distribución empíricas.</p>
+ </details>
+ <details open><summary>4. Kruskal-Wallis</summary>
+   <p>Alternativa no paramétrica al ANOVA para más de dos grupos independientes. H₀: las distribuciones de los grupos son iguales. Se ordenan los datos, se asignan rangos y se comparan las sumas de rangos por grupo.</p>
+ </details>
+ <details open><summary>5. Wilcoxon para muestras relacionadas</summary>
+   <p>Alternativa no paramétrica a la t pareada. Se calculan las diferencias dentro de cada par, se ordenan en valor absoluto y se comparan las sumas de rangos de las diferencias positivas y negativas. H₀: la mediana de las diferencias es 0.</p>
+ </details>`;
+}
+
+function p2(){
+ document.querySelector("#s5_2").innerHTML=`<h2>Caso 1 · Metodologías de enseñanza y rendimiento</h2>
+ <p class="mut">Tabla editable con los 20 estudiantes de cada grupo. Cambia los valores o los tipos de dato en el encabezado (como en jamovi) y el análisis se recalcula.</p>
+ <div class="card">
+   <div class="sc"><table class="tb" id="t1"></table></div>
+   <div class="row"><button class="g" id="ej1">Cargar datos originales</button><button class="g" id="ad1">Agregar fila</button></div>
+   <div class="row"><label>α <select id="al1"><option value=".05">0,05</option><option value=".01">0,01</option></select></label>
+   <label>Método <select id="me1"><option value="auto">Automático (según supuestos)</option><option value="t">t de Student</option><option value="w">t de Welch</option><option value="u">U de Mann-Whitney</option></select></label></div>
+   <div id="r1"></div>
+ </div>`;
+ const D1={cols:[{n:"ID",tipo:"ID"},{n:"Tradicional",tipo:"Continuo"},{n:"ABP",tipo:"Continuo"}],rows:[]};
+ for(let i=0;i<20;i++)D1.rows.push(["T"+String(i+1).padStart(2,"0"),T[i],A[i]]);
+ const renderT1=()=>{
+   document.querySelector("#t1").innerHTML=`<tr>${D1.cols.map((c,j)=>`<th>${esc(c.n)}<br><select data-j="${j}" data-k="tipo">${["ID","Nominal","Ordinal","Continuo"].map(o=>`<option ${c.tipo===o?"selected":""}>${o}</option>`).join("")}</select></th>`).join("")}</tr>
+   ${D1.rows.map((r,i)=>`<tr>${r.map((v,j)=>`<td><input data-i="${i}" data-j="${j}" value="${esc(v)}" style="width:72px"></td>`).join("")}</tr>`).join("")}`;
+   document.querySelectorAll("#t1 select").forEach(s=>s.onchange=()=>{D1.cols[+s.dataset.j].tipo=s.value;analizar1()});
+   document.querySelectorAll("#t1 input").forEach(inp=>inp.onchange=()=>{D1.rows[+inp.dataset.i][+inp.dataset.j]=inp.value;analizar1()});
+   analizar1();
+ };
+ const analizar1=()=>{
+   const al=+document.querySelector("#al1").value,met=document.querySelector("#me1").value;
+   const cT=D1.cols.find(c=>c.n==="Tradicional"),cA=D1.cols.find(c=>c.n==="ABP");
+   const iT=D1.cols.indexOf(cT),iA=D1.cols.indexOf(cA);
+   if(cT.tipo!=="Continuo"||cA.tipo!=="Continuo"){document.querySelector("#r1").innerHTML=`<div class="w">Ambas columnas deben ser Continuas para la prueba t. Cambia el tipo en el encabezado.</div>`;return}
+   const x=D1.rows.map(r=>+String(r[iT]).replace(",",".")).filter(Number.isFinite);
+   const y=D1.rows.map(r=>+String(r[iA]).replace(",",".")).filter(Number.isFinite);
+   if(x.length<3||y.length<3){document.querySelector("#r1").innerHTML=bad("Cada grupo necesita al menos 3 valores numéricos.");return}
+   const w1=sw(x),w2=sw(y),r=t2(x,y);
+   const normOK=w1.p>al&&w2.p>al, homOK=r.Lp>al, recom=!normOK?"u":(homOK?"t":"w"), usar=met==="auto"?recom:met;
+   let prueba="";
+   if(usar==="u"){const m=mw(x,y);prueba=`<div class="res"><b>U de Mann-Whitney</b>.<br>U = ${f(m.U,1)} · Z = ${f(m.z)} · Sig. = ${fp(m.p)} · r = ${f(m.r,2)}<br>${dec(m.p,al)}</div>`}
+   else if(usar==="t"){prueba=`<div class="res"><b>t de Student</b>.<br>t = ${f(r.eq.t)} · gl = ${r.eq.df} · Sig. = ${fp(r.eq.p)} · d = ${f(r.cd,2)}<br>${dec(r.eq.p,al)}</div>`}
+   else{prueba=`<div class="res"><b>t de Welch</b>.<br>t = ${f(r.ne.t)} · gl = ${f(r.ne.df,1)} · Sig. = ${fp(r.ne.p)} · d = ${f(r.cd,2)}<br>${dec(r.ne.p,al)}</div>`}
+   document.querySelector("#r1").innerHTML=`
+   <table><tr><th></th><th>n</th><th>Media</th><th>Desv. típica</th><th>Shapiro-Wilk</th><th>Sig.</th></tr>
+   <tr><td>Tradicional</td><td>${x.length}</td><td>${f(mean(x),2)}</td><td>${f(sd(x),2)}</td><td>${f(w1.W,3)}</td><td>${fp(w1.p)}</td></tr>
+   <tr><td>ABP</td><td>${y.length}</td><td>${f(mean(y),2)}</td><td>${f(sd(y),2)}</td><td>${f(w2.W,3)}</td><td>${fp(w2.p)}</td></tr></table>
+   <div class="sp">Levene: F = ${f(r.LF)}, Sig. = ${fp(r.Lp)} → ${homOK?"varianzas homogéneas":"varianzas no homogéneas"}.</div>
+   <div class="sp"><b>Recomendación:</b> ${!normOK?"Mann-Whitney":homOK?"t de Student":"t de Welch"}.</div>
+   ${prueba}
+   <h3>Redacción de los 8 pasos</h3>
+   <ol class="sp">
+     <li><b>Objetivo:</b> comparar el rendimiento entre Tradicional y ABP.</li>
+     <li><b>Variable:</b> cuantitativa continua.</li>
+     <li><b>Muestras:</b> dos independientes (20 por grupo).</li>
+     <li><b>Hipótesis:</b> H₀: μ<sub>T</sub> = μ<sub>ABP</sub> · H₁: μ<sub>T</sub> ≠ μ<sub>ABP</sub>.</li>
+     <li><b>α:</b> ${f(al,2)}.</li>
+     <li><b>Supuestos:</b> Shapiro-Wilk (${fp(w1.p)}, ${fp(w2.p)}) y Levene (${fp(r.Lp)}).</li>
+     <li><b>Prueba:</b> ${usar==="u"?"Mann-Whitney":usar==="t"?"t de Student":"t de Welch"}.</li>
+     <li><b>Interpretación:</b> ${r.d>0?"ABP superior":"Tradicional superior"}; diferencia = ${f(r.d,2)}.</li>
+   </ol>`;
+ };
+ document.querySelector("#ej1").onclick=()=>{D1.rows=[];for(let i=0;i<20;i++)D1.rows.push(["T"+String(i+1).padStart(2,"0"),T[i],A[i]]);renderT1()};
+ document.querySelector("#ad1").onclick=()=>{D1.rows.push(["T"+(D1.rows.length+1),"",""]);renderT1()};
+ document.querySelector("#al1").onchange=analizar1;document.querySelector("#me1").onchange=analizar1;renderT1();
+}
+
+function p3(){
+ document.querySelector("#s5_3").innerHTML=`<h2>Caso 2 · Estrategia didáctica y comprensión lectora</h2>
+ <p class="mut">Tabla editable con los 20 estudiantes (Pretest vs Postest).</p>
+ <div class="card">
+   <div class="sc"><table class="tb" id="t2"></table></div>
+   <div class="row"><button class="g" id="ej2">Cargar datos originales</button><button class="g" id="ad2">Agregar fila</button></div>
+   <div class="row"><label>α <select id="al2"><option value=".05">0,05</option><option value=".01">0,01</option></select></label>
+   <label>Método <select id="me2"><option value="auto">Automático</option><option value="t">t pareada</option><option value="w">Wilcoxon</option></select></label></div>
+   <div id="r2"></div>
+ </div>`;
+ const D2={cols:[{n:"ID",tipo:"ID"},{n:"Pretest",tipo:"Continuo"},{n:"Postest",tipo:"Continuo"}],rows:[]};
+ for(let i=0;i<20;i++)D2.rows.push(["E"+String(i+1).padStart(2,"0"),PRE[i],POST[i]]);
+ const renderT2=()=>{
+   document.querySelector("#t2").innerHTML=`<tr>${D2.cols.map((c,j)=>`<th>${esc(c.n)}<br><select data-j="${j}">${["ID","Nominal","Ordinal","Continuo"].map(o=>`<option ${c.tipo===o?"selected":""}>${o}</option>`).join("")}</select></th>`).join("")}</tr>
+   ${D2.rows.map((r,i)=>`<tr>${r.map((v,j)=>`<td><input data-i="${i}" data-j="${j}" value="${esc(v)}" style="width:72px"></td>`).join("")}</tr>`).join("")}`;
+   document.querySelectorAll("#t2 select").forEach(s=>s.onchange=()=>{D2.cols[+s.dataset.j].tipo=s.value;analizar2()});
+   document.querySelectorAll("#t2 input").forEach(inp=>inp.onchange=()=>{D2.rows[+inp.dataset.i][+inp.dataset.j]=inp.value;analizar2()});
+   analizar2();
+ };
+ const analizar2=()=>{
+   const al=+document.querySelector("#al2").value,met=document.querySelector("#me2").value;
+   const cP=D2.cols.find(c=>c.n==="Pretest"),cQ=D2.cols.find(c=>c.n==="Postest");
+   if(cP.tipo!=="Continuo"||cQ.tipo!=="Continuo"){document.querySelector("#r2").innerHTML=`<div class="w">Ambas columnas deben ser Continuas.</div>`;return}
+   const iP=D2.cols.indexOf(cP),iQ=D2.cols.indexOf(cQ);
+   const pares=D2.rows.map(r=>[+String(r[iP]).replace(",","."),+String(r[iQ]).replace(",",".")]).filter(([a,b])=>Number.isFinite(a)&&Number.isFinite(b));
+   if(pares.length<4){document.querySelector("#r2").innerHTML=bad("Se necesitan al menos 4 pares.");return}
+   const x=pares.map(p=>p[0]),y=pares.map(p=>p[1]),d=x.map((v,i)=>v-y[i]);
+   const wd=sw(d),r=t1(d,0),normOK=wd.p>al,usar=met==="auto"?(normOK?"t":"w"):met;
+   let prueba="";
+   if(usar==="t"){prueba=`<div class="res"><b>t pareada</b>.<br>t = ${f(r.t)} · gl = ${r.df} · Sig. = ${fp(r.p)} · d = ${f(Math.abs(r.dz),2)}<br>${dec(r.p,al)}</div>`}
+   else{const w=wilcoxon(x,y);prueba=`<div class="res"><b>Wilcoxon</b>.<br>W = ${f(w.W,1)} · Z = ${f(w.z)} · Sig. = ${fp(w.p)}<br>${dec(w.p,al)}</div>`}
+   document.querySelector("#r2").innerHTML=`
+   <table><tr><th></th><th>Media</th><th>Desv. típica</th></tr>
+   <tr><td>Pretest</td><td>${f(mean(x),2)}</td><td>${f(sd(x),2)}</td></tr>
+   <tr><td>Postest</td><td>${f(mean(y),2)}</td><td>${f(sd(y),2)}</td></tr>
+   <tr><td>Diferencias</td><td>${f(mean(d),2)}</td><td>${f(sd(d),2)}</td></tr></table>
+   <table><tr><th>Shapiro-Wilk (diferencias)</th><th>Sig.</th><th>Decisión</th></tr><tr><td>${f(wd.W,3)}</td><td>${fp(wd.p)}</td><td>${normOK?"No se rechaza normalidad":"Se rechaza normalidad"}</td></tr></table>
+   <div class="sp"><b>Recomendación:</b> ${normOK?"t pareada":"Wilcoxon"}.</div>
+   ${prueba}`;
+ };
+ document.querySelector("#ej2").onclick=()=>{D2.rows=[];for(let i=0;i<20;i++)D2.rows.push(["E"+String(i+1).padStart(2,"0"),PRE[i],POST[i]]);renderT2()};
+ document.querySelector("#ad2").onclick=()=>{D2.rows.push(["E"+(D2.rows.length+1),"",""]);renderT2()};
+ document.querySelector("#al2").onchange=analizar2;document.querySelector("#me2").onchange=analizar2;renderT2();
+}
+
+function p4(){
+ document.querySelector("#s5_4").innerHTML=`
+ <h2>Otras pruebas</h2>
+ <div class="card"><h3>Contraste para una proporción</h3>
+   <div class="row"><label>Éxitos <input type="number" id="px" value="42"></label><label>n <input type="number" id="pn" value="120"></label><label>π₀ <input type="number" id="p0" step="any" value="0.7"></label><label>α <select id="ap"><option value=".05">0,05</option><option value=".01">0,01</option></select></label></div>
+   <div id="o4"></div></div>
+ <div class="card"><h3>Kolmogorov-Smirnov</h3>
+   ${ta("kx","72 68 75 80 66 71 74 69 77 73 70 76","Datos")}
+   <div class="row"><label>α <select id="ak"><option value=".05">0,05</option><option value=".01">0,01</option></select></label></div>
+   <div id="o5"></div></div>
+ <div class="card"><h3>Kruskal-Wallis</h3>
+   <div id="ga"></div>
+   <div class="row"><button class="g" id="ag">Agregar grupo</button><button class="g" id="qg">Quitar último</button><label>α <select id="aa"><option value=".05">0,05</option><option value=".01">0,01</option></select></label></div>
+   <div id="o6"></div></div>
+ <div class="card"><h3>Wilcoxon</h3>
+   <label class="mut">Un par por línea<textarea id="pp" rows="5">55 62
+60 66
+52 55
+68 75
+58 63
+63 70
+49 58
+66 71</textarea></label>
+   <div class="row"><label>α <select id="aw"><option value=".05">0,05</option><option value=".01">0,01</option></select></label></div>
+   <div id="o6b"></div></div>`;
+ const cp=()=>{const k=+document.querySelector("#px").value,n=+document.querySelector("#pn").value,p0=+document.querySelector("#p0").value,al=+document.querySelector("#ap").value;if(!(n>0&&k>=0&&k<=n&&p0>0&&p0<1)){document.querySelector("#o4").innerHTML=bad("Revisa los datos.");return}const p=k/n,z=(p-p0)/Math.sqrt(p0*(1-p0)/n),pv=2*pup(Math.abs(z));document.querySelector("#o4").innerHTML=`<div class="res">p̂ = ${f(p,3)} · z = ${f(z)} · Sig. = ${fp(pv)}<br>${dec(pv,al)}</div>`};["px","pn","p0","ap"].forEach(i=>document.querySelector("#"+i).oninput=cp);cp();
+ const ck=()=>{const x=nums(document.querySelector("#kx").value),al=+document.querySelector("#ak").value;if(x.length<3||!(vr(x)>0)){document.querySelector("#o5").innerHTML=bad("Escribe al menos 3 valores.");return}const r=ks1(x);document.querySelector("#o5").innerHTML=`<div class="res">n = ${r.n} · D = ${f(r.D)} · Sig. = ${fp(r.p)}<br>${dec(r.p,al)}</div>`};["kx","ak"].forEach(i=>document.querySelector("#"+i).oninput=ck);ck();
+ let G=[[70,75,68,72,74,71],[80,85,78,82,84,83],[65,68,62,70,66,67]];
+ const draw=()=>document.querySelector("#ga").innerHTML=G.map((g,i)=>`<label>Grupo ${i+1}<textarea rows="2" data-g="${i}">${g.join(" ")}</textarea></label>`).join("");draw();
+ const calc=()=>{const H=G.filter(g=>g.length>=2);if(H.length<2){document.querySelector("#o6").innerHTML=bad("Se necesitan al menos 2 grupos.");return}const r=kw(H),al=+document.querySelector("#aa").value;document.querySelector("#o6").innerHTML=`<div class="res">H = ${f(r.H)} · gl = ${H.length-1} · Sig. = ${fp(r.p)}<br>${dec(r.p,al)}</div>`};
+ const bind=()=>document.querySelectorAll("#ga textarea").forEach(t=>t.oninput=()=>{G[+t.dataset.g]=nums(t.value);calc()});bind();document.querySelector("#ag").onclick=()=>{if(G.length<5){G.push([]);draw();bind();calc()}};document.querySelector("#qg").onclick=()=>{if(G.length>2){G.pop();draw();bind();calc()}};document.querySelector("#aa").onchange=calc;calc();
+ const cw=()=>{const v=nums(document.querySelector("#pp").value),al=+document.querySelector("#aw").value;if(v.length%2||v.length<8){document.querySelector("#o6b").innerHTML=bad("Escribe al menos 4 pares.");return}const a=v.filter((_,i)=>i%2===0),b=v.filter((_,i)=>i%2);const r=wilcoxon(a,b);document.querySelector("#o6b").innerHTML=`<div class="res">n = ${r.n} · W = ${f(r.W,1)} · Z = ${f(r.z)} · Sig. = ${fp(r.p)}<br>${dec(r.p,al)}</div>`};["pp","aw"].forEach(i=>document.querySelector("#"+i).oninput=cw);cw();
+}
+
+function render5(el){
+ el.innerHTML=`
+ <div class="s1">
+   <p class="mut sans" style="margin:0">Maestría en Educación, mención Enseñanza de la Matemática · UTPL 2026</p>
+   <h2 style="margin-top:0">Semana 5 · Test de hipótesis (parte II)</h2>
+   <p class="mut">Conceptos, video y presentación de la semana; casos modelables (independientes y relacionadas) con encabezados tipo jamovi; y otras pruebas: proporción, K-S, Kruskal-Wallis y Wilcoxon.</p>
+   <div class="tabs" id="tabs5"></div>
+   <section id="s5_1"></section><section id="s5_2" hidden></section><section id="s5_3" hidden></section><section id="s5_4" hidden></section>
+ </div>`;
+ p1();p2();p3();p4();
+ const TT=["Conceptos y video","Caso 1 · Independientes","Caso 2 · Relacionadas","Otras pruebas"];
+ document.querySelector("#tabs5").innerHTML=TT.map((t,i)=>`<button class="${i?"g":""}" data-t="${i+1}">${i+1} · ${t}</button>`).join("");
+ document.querySelectorAll("#tabs5 button").forEach(b=>b.onclick=()=>{document.querySelectorAll("#tabs5 button").forEach(x=>x.className=x===b?"on":"g");[1,2,3,4].forEach(n=>document.querySelector("#s5_"+n).hidden=String(n)!==b.dataset.t)});
+ document.querySelector("#tabs5 button").className="on";
+}
+return { render5 };
+})();
+
 // --- Laboratorio Acumulativo (Sem 2, 3, 4) ---
 window.LAB = (function(){
  const esc=t=>String(t??"").replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
@@ -373,7 +591,6 @@ window.LAB = (function(){
  function rk(a){const o=a.map((v,i)=>[v,i]).sort((x,y)=>x[0]-y[0]),r=Array(a.length);for(let i=0;i<o.length;){let j=i;while(j+1<o.length&&o[j+1][0]===o[i][0])j++;for(let k=i;k<=j;k++)r[o[k][1]]=(i+j)/2+1;i=j+1}return r}
  function cor(a,b){const ma=mean(a),mb=mean(b);let c=0,x=0,y=0;a.forEach((v,i)=>{c+=(v-ma)*(b[i]-mb);x+=(v-ma)**2;y+=(b[i]-mb)**2});return c/Math.sqrt(x*y)}
  function fzaR(r){const a=Math.abs(r);return a<.1?"muy débil":a<.3?"débil":a<.5?"moderada":a<.7?"fuerte":"muy fuerte"}
- // Encuesta HTML
  function encuestaHTML(){
    return `
    <h3>1) Encuesta (Semana 2)</h3>
@@ -592,7 +809,8 @@ const SES=[
 {t:"Probabilidad",d:"Probabilidad y variable aleatoria, tablas de contingencia y alfa de Cronbach."},
 {t:"Estadística inferencial",d:"Muestreo, intervalos de confianza, ANOVA y correlaciones de Pearson, Kendall y Spearman."},
 {t:"Test de hipótesis (parte I)",d:"Lógica del contraste, errores y potencia, prueba t para una muestra, muestras independientes y relacionadas, y Mann-Whitney."},
-{t:"Por definir"},{t:"Por definir"},{t:"Por definir"},{t:"Por definir"}];
+{t:"Test de hipótesis (parte II)",d:"Conceptos, video y presentación de la semana; casos modelables (independientes y relacionadas) con encabezados tipo jamovi; y otras pruebas: proporción, K-S, Kruskal-Wallis y Wilcoxon."},
+{t:"Por definir"},{t:"Por definir"},{t:"Por definir"}];
 
 const PREG = {
   1: window.SIM ? SIM.P1 : [],
@@ -620,6 +838,18 @@ const PREG = {
     {q:"Para dos grupos independientes, se revisa la prueba de Levene. ¿Qué decisión se toma si es significativa?",o:["Usar la fila de varianzas iguales","Usar la fila de varianzas no iguales","Cambiar a una prueba no paramétrica","Aumentar el tamaño de la muestra"]},
     {q:"En muestras relacionadas, se analiza:",o:["La media de las diferencias, que deben ser aproximadamente normales","La media de cada grupo por separado","El rango promedio de los dos grupos","La prueba de Levene sobre los rangos"]},
     {q:"Si los datos no son normales o la variable es ordinal, con dos grupos independientes se usa:",o:["La prueba t para muestras independientes","La prueba de Mann-Whitney, que compara los rangos","El ANOVA de un factor","La prueba t para muestras relacionadas"]}
+  ],
+  5: [
+    {q:"En un contraste para una proporción con n·π₀ ≥ 10 y n·(1−π₀) ≥ 10, el estadístico se distribuye aproximadamente como:",o:["t de Student con n−1 gl","Normal estándar z","Chi-cuadrado","F de Fisher"]},
+    {q:"La prueba de Kolmogorov-Smirnov de una muestra se utiliza para:",o:["Comparar medias de dos grupos independientes","Evaluar si los datos se ajustan a una distribución especificada","Estimar el tamaño del efecto","Calcular el alfa de Cronbach"]},
+    {q:"Kruskal-Wallis es la alternativa no paramétrica a:",o:["La prueba t para muestras independientes","El ANOVA de un factor para más de dos grupos independientes","La prueba t para muestras relacionadas","La correlación de Pearson"]},
+    {q:"La prueba de Wilcoxon para muestras relacionadas es la alternativa no paramétrica a:",o:["La prueba t para muestras independientes","La prueba t para muestras relacionadas","El ANOVA de un factor","La prueba de chi-cuadrado"]},
+    {q:"Si Shapiro-Wilk da Sig. = 0,20 con α = 0,05, la conclusión correcta es:",o:["Se demuestra que los datos son normales","Se rechaza H₀ de normalidad","No se rechaza H₀: no hay evidencia suficiente contra la normalidad","Se acepta la hipótesis alternativa"]},
+    {q:"En el Caso 1 (independientes), si se rechaza la normalidad en alguno de los grupos, la prueba recomendada es:",o:["t de Student","t de Welch","U de Mann-Whitney","ANOVA"]},
+    {q:"Si se cumple la normalidad pero Levene indica varianzas no homogéneas, se usa:",o:["t de Student","t de Welch","Mann-Whitney","Wilcoxon"]},
+    {q:"En el Caso 2 (relacionadas), el supuesto de normalidad se evalúa sobre:",o:["El pretest","El postest","Las diferencias entre pretest y postest","Los rangos de los dos grupos"]},
+    {q:"La prueba de Kruskal-Wallis se usa con:",o:["Dos grupos independientes","Más de dos grupos independientes","Dos mediciones de las mismas personas","Una proporción"]},
+    {q:"Si las diferencias de un estudio relacionado no son normales, se recomienda:",o:["t pareada","Wilcoxon","Mann-Whitney","Kruskal-Wallis"]}
   ]
 };
 
@@ -759,15 +989,15 @@ function sesion(n){R={n,c:0,q:0,tot:0,ef:0,rep:0,fin:false,last:0,p:{},sat:{},ge
 function contenido(){
  const s=SES[R.n-1];
  
- const vUrl = (R.n === 2 || R.n === 3 || R.n === 4) ? sb.storage.from("videos").getPublicUrl("semana"+R.n+".mp4").data.publicUrl : null;
- const pUrl = (R.n === 2 || R.n === 3) ? sb.storage.from("presentaciones").getPublicUrl("semana"+R.n+".pdf").data.publicUrl : null;
+ const vUrl = (R.n === 2 || R.n === 3 || R.n === 4 || R.n === 5) ? sb.storage.from("videos").getPublicUrl("semana"+R.n+".mp4").data.publicUrl : null;
+ const pUrl = (R.n === 2 || R.n === 3 || R.n === 5) ? sb.storage.from("presentaciones").getPublicUrl("semana"+R.n+".pdf").data.publicUrl : null;
  const imgUrl = R.n === 4 ? sb.storage.from("presentaciones").getPublicUrl("semana4.png").data.publicUrl : null;
  const pcUrl = R.n === 2 ? sb.storage.from("podcast").getPublicUrl("podcast2.mp3").data.publicUrl : null;
 
  app.innerHTML=`${pasos(1)}<h1>Clase ${R.n}: ${esc(s.t)}</h1>
  <div class="card"><p>${esc(s.d)}</p></div>
  
- ${(R.n === 2 || R.n === 3 || R.n === 4) ? `
+ ${(R.n === 2 || R.n === 3 || R.n === 4 || R.n === 5) ? `
  <!-- VIDEO AL INICIO (FIJO) -->
  <div class="card" style="margin-bottom: 12px; border-left: 4px solid var(--acc);">
    <b class="sans" style="display:block; margin-bottom:8px;">Video Introductorio</b>
@@ -783,13 +1013,14 @@ function contenido(){
    ${R.n === 2 ? `<div id="cn2"></div>` : ''}
    ${R.n === 3 ? `<div id="cn3"></div>` : ''}
    ${R.n === 4 ? `<div id="cn4"></div>` : ''}
+   ${R.n === 5 ? `<div id="cn5"></div>` : ''}
  </div>
 
- ${(R.n === 2 || R.n === 3 || R.n === 4) ? `
+ ${(R.n === 2 || R.n === 3 || R.n === 4 || R.n === 5) ? `
  <!-- MATERIAL COMPLEMENTARIO AL FINAL -->
  <div class="card" style="margin-top: 12px; border-left: 4px solid var(--hl);">
    <b class="sans" style="display:block; margin-bottom:8px;">Material Complementario (Repaso)</b>
-   ${R.n === 2 || R.n === 3 ? `
+   ${R.n === 2 || R.n === 3 || R.n === 5 ? `
    <p style="margin-bottom: 4px;">📄 <b>Presentación de la clase:</b></p>
    <iframe src="${pUrl}" style="width: 100%; height: 500px; border: none; border-radius: 8px; background: #fff;"></iframe>
    ` : ''}
@@ -815,6 +1046,7 @@ function contenido(){
  if(window.SIM && R.n===2) SIM.render2($("#cn2"));
  if(window.SIM3 && R.n===3) SIM3.render3($("#cn3"));
  if(window.SIM4 && R.n===4) SIM4.render4($("#cn4"));
+ if(window.SIM5 && R.n===5) SIM5.render5($("#cn5"));
  if(window.LAB && (R.n===2 || R.n===3 || R.n===4)) {
    const labDiv=document.createElement("div");
    labDiv.id="lab_extra";
@@ -863,7 +1095,7 @@ function cuest(){
  <div class="card">${P.map((x,i)=>`<div class="q"><b>${i+1}.</b> ${esc(x.q)}${x.o.map((o,j)=>`<label class="opt"><input type="radio" name="p${i+1}" value="${"abcd"[j]}"> ${"abcd"[j]}) ${esc(o)}</label>`).join("")}</div>`).join("")||`<p class="mut">Aún no hay preguntas para esta clase.</p>`}</div>
  
  ${R.n === 1 ? `<div class="card"><div class="q"><b>¿Cuál es tu género de música favorito?</b>${GENEROS.map(g=>`<label class="opt"><input type="radio" name="gen" value="${esc(g)}"> ${esc(g)}</label>`).join("")}</div></div>` : ''}
- ${R.n === 2 || R.n === 3 || R.n === 4 ? `<div class="card"><div class="q"><b>¿Qué género musical te gustaría escuchar en la próxima clase?</b>${GENEROS.map(g=>`<label class="opt"><input type="radio" name="gen" value="${esc(g)}"> ${esc(g)}</label>`).join("")}</div></div>` : ''}
+ ${R.n === 2 || R.n === 3 || R.n === 4 || R.n === 5 ? `<div class="card"><div class="q"><b>¿Qué género musical te gustaría escuchar en la próxima clase?</b>${GENEROS.map(g=>`<label class="opt"><input type="radio" name="gen" value="${esc(g)}"> ${esc(g)}</label>`).join("")}</div></div>` : ''}
 
  <div class="card">
    <b class="sans">Satisfacción</b><p class="mut">1 = muy en desacuerdo · 5 = muy de acuerdo</p>
@@ -913,7 +1145,7 @@ function cuest(){
   let falta=false;
   P.forEach((x,i)=>{const r=v("p"+(i+1));if(!r)falta=true;fila["p"+(i+1)]=r});
   SAT.forEach((t,i)=>{const r=v("sat"+(i+1));if(!r)falta=true;fila["sat"+(i+1)]=+r});
-  if(R.n === 1 || R.n === 2 || R.n === 3 || R.n === 4) { if(!fila.genero_musical) falta=true; }
+  if(R.n === 1 || R.n === 2 || R.n === 3 || R.n === 4 || R.n === 5) { if(!fila.genero_musical) falta=true; }
   
   if(falta){alert("Responde todas las preguntas de opción múltiple, satisfacción y género musical (si aplica).");return}
   if(!fila.hubo_error){alert("Responde la pregunta sobre si notaste algo en la plataforma.");return}
